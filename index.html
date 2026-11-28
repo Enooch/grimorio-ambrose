@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#170d09">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Ambrose">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<style>
+:root{padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+body{margin:0;-webkit-text-size-adjust:100%}
+img{max-width:100%}
+[hidden]{display:none!important}
+</style>
+<title>Grimório de Ambrose</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya:ital,wght@0,400;0,500;0,700;1,400;1,500;1,700&family=Alegreya+SC:wght@500;700&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap">
+<style>
+/* Layout: no topo, uma faixa de fuligem onde os recursos são fios em brasa; a borda do papel queima logo abaixo.
+   No papel, as magias pendem de um único fio vermelho, uma por nó. A ficha completa só abre ao clicar. */
+:root{
+  --soot:#170d09; --soot-2:#241510;
+  --paper:#efe1c1; --paper-2:#e4d1a8;
+  --ink:#2b1d14; --ink-soft:#5c4633; --ink-faint:#8c735b;
+  --rubric:#7a1a12; --thread:#c0182f; --glow:#ff3b4e; --ember:#ff7a1f; --flame:#ffb347;
+  --rule:#d2b98c;
+  --f-body:"Alegreya","Iowan Old Style","Palatino Linotype",Georgia,serif;
+  --f-sc:"Alegreya SC","Alegreya","Palatino Linotype",Georgia,serif;
+  --f-sans:"Alegreya Sans","Segoe UI",system-ui,sans-serif;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:18px;line-height:1.5}
+button{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--ember);outline-offset:2px}
+.wrap{max-width:900px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
+
+/* faixa de fogo */
+.fire{position:relative;background:var(--soot);color:var(--paper);overflow:hidden;
+  margin-top:calc(-1 * env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 36px);padding-bottom:64px;
+  background-image:radial-gradient(120% 90% at 50% 120%,rgba(255,122,31,.38),rgba(192,24,47,.12) 45%,transparent 70%),linear-gradient(var(--soot),var(--soot-2))}
+#embers{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.fire .wrap{position:relative}
+.title{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 32px}
+.title h1{margin:0;font-family:var(--f-sc);font-weight:700;font-size:clamp(3rem,9vw,5.2rem);line-height:.9;letter-spacing:.01em;
+  background:linear-gradient(180deg,#fff1d6 10%,var(--flame) 55%,var(--ember) 95%);-webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(0 0 18px rgba(255,122,31,.35))}
+.title p{margin:6px 0 0;font-style:italic;color:#cdb592}
+.nums{display:flex;gap:26px;font-family:var(--f-sans);font-variant-numeric:tabular-nums}
+.nums div{display:flex;flex-direction:column}
+.nums b{font-family:var(--f-body);font-weight:700;font-size:1.8rem;line-height:1;color:#fff1d6}
+.nums span{font-size:.82rem;color:#a98f70}
+
+.pools{margin-top:30px;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,190px),1fr));gap:14px 28px}
+.pool{min-width:0}
+.pool .lab{display:flex;justify-content:space-between;font-family:var(--f-sans);font-size:.88rem;color:#cdb592}
+.pool .lab em{font-style:normal;color:#8f765a;font-variant-numeric:tabular-nums}
+.threads{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
+.st{width:22px;height:18px;border:0;background:none;padding:0;cursor:pointer;position:relative}
+.st::before{content:"";position:absolute;left:2px;right:2px;top:50%;height:3px;margin-top:-1.5px;border-radius:3px;background:var(--glow);box-shadow:0 0 6px var(--glow),0 0 14px rgba(255,59,78,.6)}
+.st.spent::before{background:none;box-shadow:none;border-top:1.5px dashed #5a4030;height:0}
+.rests{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;align-items:center}
+.ghost{font-family:var(--f-sans);font-size:.9rem;background:transparent;border:1px solid #6a4a35;color:#e6d2b0;border-radius:3px;padding:5px 12px;cursor:pointer}
+.ghost:hover{border-color:var(--ember);color:var(--flame)}
+.conc{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:16px;padding:8px 12px;border-left:3px solid var(--glow);background:rgba(255,59,78,.12);font-family:var(--f-sans);font-size:.92rem;color:#f3dfc0}
+.conc b{color:#fff1d6}
+.conc .ghost{margin-left:auto;padding:2px 10px}
+
+/* borda queimada */
+.burn{display:block;width:100%;height:34px;margin-top:-34px;position:relative}
+
+/* fio de magias */
+.book{padding-block:10px 60px}
+.find{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-bottom:8px}
+.find input{flex:1 1 220px;min-width:0;font-family:var(--f-sans);font-size:1rem;background:rgba(255,255,255,.4);border:1px solid var(--rule);border-radius:3px;padding:8px 12px;color:var(--ink)}
+.find input::placeholder{color:var(--ink-faint)}
+.legend{font-family:var(--f-sans);font-size:.85rem;color:var(--ink-soft);display:flex;align-items:center;gap:6px}
+.legend i{width:11px;height:11px;border-radius:50%;background:var(--ember);display:inline-block}
+
+.strand{position:relative;padding-left:34px}
+.strand::before{content:"";position:absolute;left:11px;top:0;bottom:0;width:3px;border-radius:2px;
+  background:linear-gradient(var(--thread),var(--thread));box-shadow:0 0 0 .5px rgba(122,26,18,.4)}
+.group{margin:26px 0 4px;position:relative;font-family:var(--f-sc);font-weight:700;font-size:1.25rem;color:var(--rubric)}
+.group small{font-family:var(--f-body);font-weight:400;font-style:italic;font-size:.9rem;color:var(--ink-faint);margin-left:8px}
+
+details.sp{position:relative;border-bottom:1px solid rgba(210,185,140,.6)}
+details.sp::before{content:"";position:absolute;left:-28px;top:17px;width:13px;height:13px;border-radius:50%;background:var(--thread);border:2px solid var(--paper);box-shadow:0 0 0 1px var(--thread)}
+details.sp.dom::before{background:var(--ember);box-shadow:0 0 0 1px var(--ember),0 0 8px rgba(255,122,31,.6)}
+details.sp[open]::before{box-shadow:0 0 0 1px var(--thread),0 0 10px var(--glow)}
+summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 16px;align-items:baseline;padding:10px 4px 10px 0}
+summary::-webkit-details-marker{display:none}
+summary .nm{font-family:var(--f-sc);font-weight:700;font-size:1.22rem;color:var(--ink);line-height:1.2}
+summary:hover .nm{color:var(--rubric)}
+summary .meta{font-family:var(--f-sans);font-size:.9rem;color:var(--ink-soft);white-space:nowrap;font-variant-numeric:tabular-nums}
+summary .meta .c{color:var(--thread);font-weight:700;margin-left:8px}
+@media (max-width:520px){summary{grid-template-columns:minmax(0,1fr)}summary .meta{white-space:normal}}
+
+.card{padding:2px 0 18px;max-width:64ch}
+.card .school{margin:0 0 8px;font-style:italic;color:var(--ink)}
+.rules{display:grid;grid-template-columns:max-content 1fr;gap:1px 10px;margin:0 0 10px;font-family:var(--f-sans);font-size:.95rem}
+.rules dt{font-weight:700}
+.rules dd{margin:0}
+.card p{margin:0 0 .5em}
+.card p b{font-weight:700;font-style:italic}
+.act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.roll{font-family:var(--f-sans);font-weight:700;font-size:.92rem;border:0;border-radius:3px;padding:5px 12px;cursor:pointer;background:var(--thread);color:#fff4e6;font-variant-numeric:tabular-nums}
+.roll span{font-weight:400;opacity:.9;margin-left:4px}
+.roll:hover{background:var(--rubric)}
+.btn{font-family:var(--f-sans);font-size:.92rem;border:1px solid var(--rubric);background:transparent;color:var(--rubric);border-radius:3px;padding:4px 12px;cursor:pointer}
+.btn:hover:not(:disabled){background:var(--rubric);color:var(--paper)}
+.btn:disabled{opacity:.35;cursor:not-allowed}
+
+.always{margin-top:34px;max-width:64ch}
+.always h2{font-family:var(--f-sc);font-weight:700;font-size:1.25rem;color:var(--rubric);margin:0 0 8px}
+.always p{margin:0 0 8px}
+.always b{font-family:var(--f-sc);font-weight:700}
+.empty{font-style:italic;color:var(--ink-faint)}
+
+.toasts{position:fixed;right:max(16px,calc(env(safe-area-inset-right,0px) + 16px));bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:20;display:flex;flex-direction:column;gap:8px;max-width:min(340px,calc(100vw - 32px))}
+.toast{background:var(--soot);color:#f3dfc0;border-left:3px solid var(--glow);padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 20px rgba(255,59,78,.25);cursor:pointer}
+.toast .t1{font-family:var(--f-sc);font-weight:700;color:#cdb592}
+.toast .t2{font-weight:700;font-size:2rem;line-height:1.05;color:var(--flame);font-variant-numeric:tabular-nums}
+.toast .t3{font-family:var(--f-sans);font-size:.88rem;color:#b59c7c;font-variant-numeric:tabular-nums}
+@media (prefers-reduced-motion:no-preference){.toast{animation:in .2s ease-out}@keyframes in{from{transform:translateY(8px);opacity:0}}}
+
+/* abertura: fios costuram a tela e queimam */
+#veil{position:fixed;inset:0;width:100%;height:100%;z-index:50;cursor:pointer;background:transparent}
+
+/* fios que costuram a faixa */
+.weave{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.weave path{fill:none;stroke:var(--glow);stroke-width:1.6;opacity:.22;filter:drop-shadow(0 0 4px var(--glow));transition:opacity .6s}
+.intro .weave path{opacity:.95;stroke-dasharray:1;stroke-dashoffset:1;animation:sew 1.6s cubic-bezier(.65,.05,.3,1) forwards,settle .9s 2s forwards}
+.intro .weave path:nth-child(2){animation-delay:.18s,2.1s}
+.intro .weave path:nth-child(3){animation-delay:.36s,2.2s}
+.intro .weave path:nth-child(4){animation-delay:.54s,2.3s}
+@keyframes sew{to{stroke-dashoffset:0}}
+@keyframes settle{to{opacity:.22}}
+.intro .st:not(.spent)::before{animation:ignite .5s calc(1.3s + var(--i) * 45ms) both}
+@keyframes ignite{from{opacity:0;transform:scaleX(.15)}60%{opacity:1;box-shadow:0 0 12px var(--glow),0 0 28px var(--glow)}to{opacity:1;transform:none}}
+
+/* revelação celestial */
+.fire[data-rev] .weave path{opacity:.7}
+.fire.flare .weave path{animation:flare 1.5s ease-out}
+@keyframes flare{0%{opacity:.2}25%{opacity:1;stroke-width:3.5}100%{opacity:.7}}
+.fire[data-rev="asas"]{--glow:#ffd76a;--ember:#ffb43c;--flame:#fff3cc;background-image:radial-gradient(120% 90% at 50% 120%,rgba(255,215,106,.5),rgba(255,180,60,.16) 45%,transparent 70%),linear-gradient(#1b130a,#2a1d0e)}
+.fire[data-rev="radiancia"]{--glow:#fff1bd;--ember:#ffd06a;--flame:#ffffff;background-image:radial-gradient(130% 100% at 50% 110%,rgba(255,241,189,.6),rgba(255,200,100,.22) 50%,transparent 75%),linear-gradient(#22180b,#3a2a12)}
+.fire[data-rev="mortalha"]{--glow:#a66bff;--ember:#8a55e0;--flame:#e2d0ff;background-image:radial-gradient(120% 90% at 50% 120%,rgba(130,70,220,.42),rgba(50,15,70,.3) 45%,transparent 70%),linear-gradient(#0c0610,#170c1c)}
+.revbar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;margin-top:16px;padding:8px 12px;border-left:3px solid var(--glow);background:color-mix(in srgb,var(--glow) 14%,transparent);font-family:var(--f-sans);font-size:.92rem;color:#f3dfc0}
+.revbar b{color:var(--flame)}
+.revbar .btns{display:flex;gap:8px;margin-left:auto}
+.revbar .ghost{padding:2px 10px}
+.form-pick{display:flex;flex-wrap:wrap;gap:8px}
+@media (prefers-reduced-motion:reduce){
+  .intro .weave path,.fire.flare .weave path{animation:none!important;stroke-dashoffset:0!important;opacity:.22}
+  .fire[data-rev] .weave path{opacity:.7!important}
+  .intro .st::before{animation:none!important}
+}
+</style>
+</head>
+<body>
+<header class="fire">
+  <canvas id="embers" aria-hidden="true"></canvas>
+  <svg class="weave" viewBox="0 0 1200 400" preserveAspectRatio="none" aria-hidden="true">
+    <path pathLength="1" vector-effect="non-scaling-stroke" d="M-20 70 C 300 150, 560 20, 820 95 S 1100 150, 1220 75"/>
+    <path pathLength="1" vector-effect="non-scaling-stroke" d="M-20 140 C 200 50, 420 230, 640 140 S 1000 60, 1220 180"/>
+    <path pathLength="1" vector-effect="non-scaling-stroke" d="M-20 270 C 180 340, 400 160, 620 250 S 980 330, 1220 215"/>
+    <path pathLength="1" vector-effect="non-scaling-stroke" d="M-20 345 C 260 280, 520 390, 760 310 S 1060 260, 1220 340"/>
+  </svg>
+  <div class="wrap">
+    <div class="title">
+      <div>
+        <h1>Ambrose</h1>
+        <p>Clérigo da Luz de nível 4, aasimar, devoto de Ithera</p>
+      </div>
+      <div class="nums">
+        <div><b>14</b><span>CD de magia</span></div>
+        <div><b>+6</b><span>Ataque mágico</span></div>
+        <div><b>15</b><span>CA, +1 com o cajado</span></div>
+      </div>
+    </div>
+    <div class="pools" id="pools"></div>
+    <div class="rests">
+      <button class="ghost" type="button" id="short">Descanso curto</button>
+      <button class="ghost" type="button" id="long">Descanso longo</button>
+    </div>
+    <div id="rev"></div>
+    <div id="conc"></div>
+  </div>
+</header>
+<svg class="burn" viewBox="0 0 1200 34" preserveAspectRatio="none" aria-hidden="true">
+  <defs><filter id="glow" x="-5%" y="-100%" width="110%" height="300%"><feGaussianBlur stdDeviation="3"/></filter></defs>
+  <path d="M0 18 L40 12 L70 20 L110 9 L150 17 L190 11 L240 21 L280 10 L330 16 L370 8 L420 19 L460 12 L510 18 L560 7 L600 15 L650 11 L700 20 L740 9 L790 17 L840 12 L880 21 L930 10 L980 16 L1020 8 L1070 18 L1120 11 L1160 19 L1200 13" fill="none" stroke="#ff7a1f" stroke-width="5" filter="url(#glow)" opacity=".9"/>
+  <path d="M0 18 L40 12 L70 20 L110 9 L150 17 L190 11 L240 21 L280 10 L330 16 L370 8 L420 19 L460 12 L510 18 L560 7 L600 15 L650 11 L700 20 L740 9 L790 17 L840 12 L880 21 L930 10 L980 16 L1020 8 L1070 18 L1120 11 L1160 19 L1200 13 L1200 34 L0 34Z" fill="#efe1c1"/>
+  <path d="M0 18 L40 12 L70 20 L110 9 L150 17 L190 11 L240 21 L280 10 L330 16 L370 8 L420 19 L460 12 L510 18 L560 7 L600 15 L650 11 L700 20 L740 9 L790 17 L840 12 L880 21 L930 10 L980 16 L1020 8 L1070 18 L1120 11 L1160 19 L1200 13" fill="none" stroke="#3a1a0c" stroke-width="2"/>
+</svg>
+
+<main class="wrap book">
+  <div class="find">
+    <input id="q" type="search" placeholder="Procurar magia ou efeito" aria-label="Procurar magia ou efeito">
+    <span class="legend"><i></i>Domínio da Luz, sempre preparada</span>
+  </div>
+  <div class="strand" id="strand"></div>
+  <p class="empty" id="empty" hidden>Nada encontrado. Procure pelo nome ou por um efeito, como Cego ou Radiante.</p>
+  <section class="always" id="always"></section>
+</main>
+<div class="toasts" id="toasts" aria-live="polite"></div>
+<canvas id="veil" aria-hidden="true" hidden></canvas>
+
+<script>
+const POOLS = [
+  {id:"s1", label:"Espaços de 1º", max:4, rest:"long"},
+  {id:"s2", label:"Espaços de 2º", max:3, rest:"long"},
+  {id:"cd", label:"Canalizar Divindade", max:2, rest:"short"},
+  {id:"flare", label:"Labareda Protetora", max:4, rest:"long"},
+  {id:"hands", label:"Mãos Curativas", max:1, rest:"long"},
+  {id:"rev", label:"Revelação Celestial", max:1, rest:"long"},
+  {id:"kit", label:"Kit de Curandeiro", max:10, rest:"none"}
+];
+
+const SPELLS = [
+  {id:"chama-sagrada", nome:"Chama Sagrada", nv:0, escola:"Evocação", cls:"Clérigo", tempo:"Ação", alc:"18 metros", comp:"V, S", dur:"Instantânea",
+   fx:"Uma chama radiante desce sobre uma criatura que você consiga ver no alcance. Ela faz uma salvaguarda de Destreza (CD 14) e, se falhar, sofre 1d8 de dano Radiante. Cobertura Parcial e Cobertura de Três Quartos não ajudam nessa salvaguarda.",
+   up:"O dano sobe para 2d8 no nível 5, 3d8 no 11 e 4d8 no 17.", rolls:[{n:1,d:8,k:0,lab:"Radiante"}]},
+  {id:"badalar-funebre", nome:"Badalar Fúnebre", nv:0, escola:"Necromancia", cls:"Clérigo", tempo:"Ação", alc:"18 metros", comp:"V, S", dur:"Instantânea",
+   fx:"Você aponta para uma criatura que consiga ver e um sino fúnebre soa perto dela, audível a até 3 metros. Ela faz uma salvaguarda de Sabedoria (CD 14). Se falhar, sofre 1d8 de dano Necrótico, ou 1d12 se já tiver perdido algum Ponto de Vida.",
+   up:"Um dado a mais nos níveis 5 (2d8 ou 2d12), 11 e 17.", rolls:[{n:1,d:8,k:0,lab:"sem ferimento"},{n:1,d:12,k:0,lab:"já ferido"}]},
+  {id:"acudir-os-moribundos", nome:"Acudir os Moribundos", nv:0, escola:"Necromancia", cls:"Clérigo", tempo:"Ação", alc:"4,5 metros", comp:"V, S", dur:"Instantânea",
+   fx:"Escolha uma criatura no alcance com 0 Pontos de Vida que não esteja morta. Ela fica Estável.",
+   up:"O alcance dobra nos níveis 5 (9 metros), 11 (18 metros) e 17 (36 metros)."},
+  {id:"resistencia", nome:"Resistência", nv:0, escola:"Abjuração", cls:"Clérigo", tempo:"Ação", alc:"Toque", comp:"V, S", dur:"Concentração, até 1 minuto", conc:true,
+   fx:"Você toca uma criatura voluntária e escolhe um tipo de dano: Ácido, Contundente, Cortante, Elétrico, Gélido, Ígneo, Necrótico, Perfurante, Radiante, Trovejante ou Venenoso. Enquanto a magia durar, quando ela sofrer dano desse tipo, reduz o total em 1d4. Isso só acontece uma vez por turno.",
+   rolls:[{n:1,d:4,k:0,lab:"de redução"}]},
+  {id:"taumaturgia", nome:"Taumaturgia", nv:0, escola:"Transmutação", cls:"Clérigo", tempo:"Ação", alc:"9 metros", comp:"V", dur:"Até 1 minuto",
+   fx:"Você cria uma pequena maravilha no alcance. Escolha um efeito. Usando a magia mais vezes, até três efeitos de 1 minuto ficam ativos ao mesmo tempo.\n<b>Manipular Fogo.</b> Chamas piscam, crescem, diminuem ou mudam de cor por 1 minuto.\n<b>Mão Invisível.</b> Uma porta ou janela destrancada se abre ou se fecha de uma vez.\n<b>Olhos Alterados.</b> Seus olhos mudam de aparência por 1 minuto.\n<b>Som Fantasmagórico.</b> Um som instantâneo surge de um ponto à sua escolha, como trovão, corvo ou sussurros.\n<b>Voz Retumbante.</b> Sua voz fica até três vezes mais alta por 1 minuto, com Vantagem em testes de Carisma (Intimidação).\n<b>Tremores.</b> O chão treme de leve, sem causar dano, por 1 minuto."},
+  {id:"luz", nome:"Luz", nv:0, escola:"Evocação", cls:"Aasimar", tempo:"Ação", alc:"Toque", comp:"V, M (um vaga-lume ou musgo fosforescente)", dur:"1 hora",
+   fx:"Você toca um objeto Grande ou menor que ninguém esteja vestindo ou carregando. Ele emite Luz Plena num raio de 6 metros e Penumbra por mais 6 metros, na cor que você quiser. Cobrir o objeto com algo opaco bloqueia a luz. Conjurar a magia de novo encerra a anterior.\nVem do traço Portador da Luz e usa Carisma."},
+
+  {id:"palavra-curativa", nome:"Palavra Curativa", nv:1, escola:"Abjuração", cls:"Clérigo", tempo:"Ação Bônus", alc:"18 metros", comp:"V", dur:"Instantânea",
+   fx:"Uma criatura à sua escolha que você consiga ver no alcance recupera 2d4 + 4 Pontos de Vida.",
+   up:"A cura aumenta em 2d4 para cada círculo acima do 1º.", rolls:[{n:2,d:4,k:4,lab:"PV",heal:true,per:2}]},
+  {id:"curar-ferimentos", nome:"Curar Ferimentos", nv:1, escola:"Abjuração", cls:"Clérigo", tempo:"Ação", alc:"Toque", comp:"V, S", dur:"Instantânea",
+   fx:"Uma criatura que você toque recupera 2d8 + 4 Pontos de Vida.",
+   up:"A cura aumenta em 2d8 para cada círculo acima do 1º.", rolls:[{n:2,d:8,k:4,lab:"PV",heal:true,per:2}]},
+  {id:"raio-guia", nome:"Raio Guia", nv:1, escola:"Evocação", cls:"Clérigo", tempo:"Ação", alc:"36 metros", comp:"V, S", dur:"1 rodada",
+   fx:"Um feixe de luz parte em direção a uma criatura no alcance. Faça um ataque mágico à distância (+6). Se acertar, ela sofre 4d6 de dano Radiante, e a próxima jogada de ataque contra ela antes do fim do seu próximo turno tem Vantagem.",
+   up:"O dano aumenta em 1d6 para cada círculo acima do 1º.", rolls:[{n:4,d:6,k:0,lab:"Radiante",per:1}]},
+  {id:"bencao", nome:"Bênção", nv:1, escola:"Encantamento", cls:"Clérigo", tempo:"Ação", alc:"9 metros", comp:"V, S, M (um Símbolo Sagrado de 5+ PO)", dur:"Concentração, até 1 minuto", conc:true,
+   fx:"Até três criaturas no alcance são abençoadas. Enquanto a magia durar, sempre que uma delas fizer uma jogada de ataque ou uma salvaguarda, soma 1d4 ao resultado.",
+   up:"Uma criatura a mais para cada círculo acima do 1º.", rolls:[{n:1,d:4,k:0,lab:"de bênção"}]},
+  {id:"escudo-da-fe", nome:"Escudo da Fé", nv:1, escola:"Abjuração", cls:"Clérigo", tempo:"Ação Bônus", alc:"18 metros", comp:"V, S, M (um pergaminho de oração)", dur:"Concentração, até 10 minutos", conc:true,
+   fx:"Um campo cintilante envolve uma criatura à sua escolha no alcance e dá a ela +2 na Classe de Armadura enquanto a magia durar."},
+  {id:"maos-flamejantes", nome:"Mãos Flamejantes", nv:1, dom:true, escola:"Evocação", cls:"Domínio da Luz", tempo:"Ação", alc:"Cone de 4,5 metros", comp:"V, S", dur:"Instantânea",
+   fx:"Um leque de chamas sai das suas mãos. Cada criatura no Cone faz uma salvaguarda de Destreza (CD 14), sofrendo 3d6 de dano Ígneo se falhar ou metade se passar. Objetos inflamáveis na área que ninguém esteja vestindo ou carregando pegam fogo.",
+   up:"O dano aumenta em 1d6 para cada círculo acima do 1º.", rolls:[{n:3,d:6,k:0,lab:"Ígneo",per:1}]},
+  {id:"fogo-das-fadas", nome:"Fogo das Fadas", nv:1, dom:true, escola:"Evocação", cls:"Domínio da Luz", tempo:"Ação", alc:"18 metros", comp:"V", dur:"Concentração, até 1 minuto", conc:true,
+   fx:"Objetos num Cubo de 6 metros no alcance ficam contornados por luz azul, verde ou violeta, à sua escolha. Cada criatura no Cubo faz uma salvaguarda de Destreza (CD 14) e também fica contornada se falhar. Enquanto durar, o que estiver contornado emite Penumbra num raio de 3 metros, não se beneficia da condição Invisível, e jogadas de ataque contra ele têm Vantagem se o atacante puder vê-lo."},
+
+  {id:"arma-espiritual", nome:"Arma Espiritual", nv:2, escola:"Evocação", cls:"Clérigo", tempo:"Ação Bônus", alc:"18 metros", comp:"V, S", dur:"Concentração, até 1 minuto", conc:true,
+   fx:"Você cria uma força espectral flutuante com a forma de uma arma à sua escolha, num espaço no alcance. Ao criá-la, faça um ataque mágico corpo a corpo (+6) contra uma criatura a até 1,5 metro dela. Se acertar, causa 1d8 + 4 de dano de Energia.\nNos turnos seguintes, como Ação Bônus, você pode mover a arma até 6 metros e repetir o ataque contra uma criatura a até 1,5 metro dela.",
+   up:"O dano aumenta em 1d8 para cada círculo acima do 2º.", rolls:[{n:1,d:8,k:4,lab:"Energia",per:1}]},
+  {id:"restauracao-menor", nome:"Restauração Menor", nv:2, escola:"Abjuração", cls:"Clérigo", tempo:"Ação Bônus", alc:"Toque", comp:"V, S", dur:"Instantânea",
+   fx:"Você toca uma criatura e encerra nela uma destas condições: Cego, Envenenado, Paralisado ou Surdo."},
+  {id:"auxilio", nome:"Auxílio", nv:2, escola:"Abjuração", cls:"Clérigo", tempo:"Ação", alc:"9 metros", comp:"V, S, M (uma tira de pano branco)", dur:"8 horas",
+   fx:"Escolha até três criaturas no alcance. O máximo e o atual de Pontos de Vida de cada uma aumentam em 5 enquanto a magia durar.",
+   up:"Mais 5 Pontos de Vida para cada círculo acima do 2º."},
+  {id:"raio-ardente", nome:"Raio Ardente", nv:2, dom:true, escola:"Evocação", cls:"Domínio da Luz", tempo:"Ação", alc:"36 metros", comp:"V, S", dur:"Instantânea",
+   fx:"Você dispara três raios de fogo, num só alvo ou em vários dentro do alcance. Faça um ataque mágico à distância (+6) para cada raio. Cada acerto causa 2d6 de dano Ígneo.",
+   up:"Um raio a mais para cada círculo acima do 2º.", rolls:[{n:2,d:6,k:0,lab:"Ígneo por raio",rays:3}]},
+  {id:"ver-o-invisivel", nome:"Ver o Invisível", nv:2, dom:true, escola:"Adivinhação", cls:"Domínio da Luz", tempo:"Ação", alc:"Pessoal", comp:"V, S, M (uma pitada de talco)", dur:"1 hora",
+   fx:"Enquanto a magia durar, você vê criaturas e objetos com a condição Invisível como se fossem visíveis, e enxerga o Plano Etéreo. O que está lá aparece translúcido."}
+];
+
+const POWERS = [
+  {id:"centelha-divina", nome:"Centelha Divina", sub:"Canalizar Divindade", res:"cd", tempo:"Ação", alc:"9 metros",
+   fx:"Você ergue o Símbolo Sagrado diante de outra criatura que consiga ver no alcance. Role 1d8 + 4. Escolha: a criatura recupera esse total em Pontos de Vida, ou faz uma salvaguarda de Constituição (CD 14) e sofre o total como dano Necrótico ou Radiante se falhar, ou metade se passar.",
+   up:"2d8 no nível 7, 3d8 no 13 e 4d8 no 18.", rolls:[{n:1,d:8,k:4,lab:"cura ou dano"}]},
+  {id:"brilho-do-amanhecer", nome:"Brilho do Amanhecer", sub:"Canalizar Divindade, Domínio da Luz", dom:true, res:"cd", tempo:"Ação", alc:"Emanação de 9 metros",
+   fx:"Toda Escuridão mágica na área se desfaz. Cada criatura à sua escolha na área faz uma salvaguarda de Constituição (CD 14), sofrendo 2d10 + 4 de dano Radiante se falhar ou metade se passar.",
+   rolls:[{n:2,d:10,k:4,lab:"Radiante"}]},
+  {id:"expulsar-mortos-vivos", nome:"Expulsar Mortos-Vivos", sub:"Canalizar Divindade", res:"cd", tempo:"Ação", alc:"9 metros",
+   fx:"Cada Morto-Vivo à sua escolha no alcance faz uma salvaguarda de Sabedoria (CD 14). Se falhar, fica Amedrontado e Incapacitado por 1 minuto e usa seus turnos para se afastar de você o máximo que puder. O efeito acaba nele se sofrer dano, se você ficar Incapacitado ou se morrer."},
+  {id:"labareda-protetora", nome:"Labareda Protetora", sub:"Domínio da Luz", dom:true, res:"flare", tempo:"Reação", alc:"9 metros",
+   fx:"Quando uma criatura que você consiga ver no alcance fizer uma jogada de ataque, um clarão impõe Desvantagem nessa jogada. Quatro usos (seu modificador de Sabedoria), que voltam no Descanso Longo."},
+  {id:"escudo-arcano", nome:"Escudo Arcano", sub:"Cajado de Vidro", tempo:"Reação", alc:"Pessoal",
+   fx:"Quando for alvo de um ataque, você ganha +5 na Classe de Armadura contra esse ataque. Mísseis Mágicos são bloqueados por completo."},
+  {id:"maos-curativas", nome:"Mãos Curativas", sub:"Traço de aasimar", res:"hands", tempo:"Ação", alc:"Toque",
+   fx:"Você toca uma criatura e rola 2d4 (um d4 por ponto de Bônus de Proficiência). Ela recupera o total em Pontos de Vida. Uma vez por Descanso Longo.",
+   rolls:[{n:2,d:4,k:0,lab:"PV"}]},
+  {id:"revelacao-celestial", nome:"Revelação Celestial", sub:"Traço de aasimar", res:"rev", tempo:"Ação Bônus", alc:"Pessoal, 1 minuto",
+   fx:"Você se transforma por 1 minuto. Uma vez em cada um dos seus turnos, ao causar dano com ataque ou magia, causa 2 de dano extra (Radiante, ou Necrótico na Mortalha). Escolha a forma:\n<b>Asas Celestiais.</b> Deslocamento de Voo igual ao seu deslocamento.\n<b>Radiância Interior.</b> Luz Plena em 3 metros e Penumbra por mais 3. No fim de cada turno seu, cada criatura a até 3 metros sofre 2 de dano Radiante.\n<b>Mortalha Necrótica.</b> Cada criatura que não seja sua aliada a até 3 metros faz uma salvaguarda de Carisma (CD 9) ou fica Amedrontada até o fim do seu próximo turno.\nUma vez por Descanso Longo."},
+  {id:"medico-de-combate", nome:"Médico de Combate", sub:"Talento Curandeiro", res:"kit", tempo:"Ação", alc:"1,5 metro",
+   fx:"Gaste um uso do Kit de Curandeiro. A criatura pode gastar um Dado de Ponto de Vida: você rola esse dado e ela recupera o resultado + 2.\nSempre que você rolar dados de cura de uma magia ou deste talento e tirar 1, role de novo e fique com o novo resultado.",
+   rolls:[{n:1,d:8,k:2,lab:"PV com d8",heal:true}]}
+];
+
+const PASSIVES = [
+  ["Cajado de Vidro", "+1 na Classe de Armadura enquanto você o segura."],
+  ["Conjurador Bélico", "Vantagem em salvaguardas de Constituição para manter a Concentração. Quando uma criatura provoca seu Ataque de Oportunidade, você pode usar a Reação para conjurar nela uma magia de uma ação que tenha só ela como alvo. Faz os gestos das magias com as mãos ocupadas."],
+  ["Taumaturgo", "+4 em testes de Inteligência (Arcanismo ou Religião)."],
+  ["Legado celestial", "Resistência a dano Necrótico e Radiante. Visão no Escuro de 18 metros."]
+];
+
+const GROUPS = [
+  {title:"Truques", note:"à vontade", items:SPELLS.filter(s=>s.nv===0)},
+  {title:"1º círculo", items:SPELLS.filter(s=>s.nv===1)},
+  {title:"2º círculo", items:SPELLS.filter(s=>s.nv===2)},
+  {title:"Poderes", note:"Canalizar volta 1 uso no descanso curto", items:POWERS}
+];
+
+const FORMS={
+  asas:{nome:"Asas Celestiais", tipo:"Radiante", txt:"Voo igual ao seu deslocamento."},
+  radiancia:{nome:"Radiância Interior", tipo:"Radiante", txt:"No fim de cada turno seu, cada criatura a até 3 metros sofre 2 de dano Radiante."},
+  mortalha:{nome:"Mortalha Necrótica", tipo:"Necrótico", txt:"Inimigos a até 3 metros: salvaguarda de Carisma CD 9 ou ficam Amedrontados."}
+};
+
+/* estado */
+const KEY="ambrose-grimorio-v4";
+function fresh(){ const s={conc:null,reveal:null}; POOLS.forEach(p=>s[p.id]=Array(p.max).fill(true)); s.kit=Array.from({length:10},(_,i)=>i<7); return s; }
+let state=fresh();
+try{ const o=JSON.parse(localStorage.getItem(KEY)||"null"); if(o){ POOLS.forEach(p=>{ if(Array.isArray(o[p.id])&&o[p.id].length===p.max) state[p.id]=o[p.id]; }); state.conc=o.conc||null; state.reveal=o.reveal&&FORMS[o.reveal.form]?o.reveal:null; } }catch(e){}
+const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} };
+const left=id=>state[id].filter(Boolean).length;
+function spend(id){ const i=state[id].lastIndexOf(true); if(i<0) return false; state[id][i]=false; return true; }
+
+/* recursos */
+function renderPools(){
+  const box=document.getElementById("pools"); box.innerHTML="";
+  let idx=0;
+  POOLS.forEach(p=>{
+    const g=document.createElement("div"); g.className="pool";
+    g.innerHTML=`<div class="lab"><span>${p.label}</span><em>${left(p.id)} de ${p.max}</em></div>`;
+    const t=document.createElement("div"); t.className="threads";
+    state[p.id].forEach((on,i)=>{
+      const b=document.createElement("button"); b.type="button"; b.className="st"+(on?"":" spent");
+      b.style.setProperty("--i", idx++);
+      b.setAttribute("aria-label",`${p.label}, ${i+1}, ${on?"disponível":"gasto"}`);
+      b.onclick=()=>{ state[p.id][i]=!state[p.id][i]; save(); refresh(); };
+      t.appendChild(b);
+    });
+    g.appendChild(t); box.appendChild(g);
+  });
+  const c=document.getElementById("conc"); c.innerHTML="";
+  if(state.conc){
+    c.className="conc";
+    c.innerHTML=`<span>Concentrado em <b></b>. Ao sofrer dano, salvaguarda de Constituição com Vantagem, CD 10 ou metade do dano.</span><button class="ghost" type="button">Encerrar</button>`;
+    c.querySelector("b").textContent=state.conc;
+    c.querySelector("button").onclick=()=>{ state.conc=null; save(); refresh(); };
+  } else c.className="";
+  renderRev();
+}
+function renderRev(){
+  const fire=document.querySelector(".fire"), box=document.getElementById("rev");
+  box.innerHTML=""; box.className="";
+  if(!state.reveal){ delete fire.dataset.rev; return; }
+  const F=FORMS[state.reveal.form];
+  fire.dataset.rev=state.reveal.form;
+  box.className="revbar";
+  box.innerHTML=`<span>Revelação Celestial: <b>${F.nome}</b>, turno ${state.reveal.turn} de 10. ${F.txt} Dano extra: ${state.reveal.used?"já usado neste turno.":`+2 ${F.tipo} disponível.`}</span>
+    <span class="btns"><button class="ghost" type="button" data-a="next">Próximo turno</button><button class="ghost" type="button" data-a="end">Encerrar</button></span>`;
+  box.querySelector('[data-a="next"]').onclick=()=>{
+    state.reveal.turn++; state.reveal.used=false;
+    if(state.reveal.turn>10){ state.reveal=null; toast("Revelação Celestial","Terminou","O minuto acabou."); }
+    save(); refresh();
+  };
+  box.querySelector('[data-a="end"]').onclick=()=>{ state.reveal=null; save(); refresh(); };
+}
+function startRev(key){
+  state.reveal={form:key,turn:1,used:false}; save(); refresh();
+  const f=document.querySelector(".fire"); f.classList.remove("flare"); void f.offsetWidth; f.classList.add("flare");
+  setTimeout(()=>f.classList.remove("flare"),1600);
+  const F=FORMS[key];
+  toast("Revelação Celestial",F.nome,`1 minuto. +2 de dano ${F.tipo} uma vez por turno, somado sozinho nas rolagens de dano.`);
+}
+const isDmg=r=>!/PV|redução|bênção/.test(r.lab);
+function revBonus(r){
+  if(!state.reveal||state.reveal.used||!isDmg(r)) return 0;
+  state.reveal.used=true; save(); return 2;
+}
+function revNote(r,add){
+  if(!add) return "";
+  const t=FORMS[state.reveal.form].tipo;
+  return `. Inclui +2 ${t} da Revelação${r.lab==="cura ou dano"?" (se for cura, tire os 2)":""}.`;
+}
+document.getElementById("short").onclick=()=>{ const i=state.cd.indexOf(false); if(i>=0) state.cd[i]=true; save(); refresh(); toast("Descanso curto","Canalizar +1",""); };
+document.getElementById("long").onclick=()=>{ POOLS.forEach(p=>{ if(p.rest!=="none") state[p.id]=Array(p.max).fill(true); }); state.conc=null; state.reveal=null; save(); refresh(); toast("Descanso longo","Recursos de volta","O kit não volta."); };
+
+/* dados */
+const d=n=>1+Math.floor(Math.random()*n);
+function roll(r,extra,add=0){
+  if(r.rays){ const n=r.rays+extra, parts=[]; for(let i=0;i<n;i++) parts.push(d(6)+d(6)+(i===0?add:0));
+    return {big:parts.join(", "), small:`${n} raios de 2d6 Ígneo. Some só os que acertarem.${add?" O primeiro já tem os +2; se ele errar, some os +2 no próximo que acertar.":""}`}; }
+  const n=r.n+(r.per||0)*extra, dice=[], re=[];
+  for(let i=0;i<n;i++){ let v=d(r.d); if(r.heal&&v===1){ const w=d(r.d); re.push(w); v=w; } dice.push(v); }
+  const total=dice.reduce((a,b)=>a+b,0)+r.k+add;
+  let small=`${n}d${r.d}${r.k?" + "+r.k:""}: ${dice.join(", ")}${r.k?" + "+r.k:""}`;
+  if(re.length) small+=". 1 rolado de novo pelo Curandeiro.";
+  return {big:`${total} ${r.lab}`, small};
+}
+
+/* fio de magias */
+const strand=document.getElementById("strand");
+const schoolLine=s=> s.sub || (s.nv===0?`Truque de ${s.escola} (${s.cls})`:`${s.nv}º círculo, ${s.escola} (${s.cls})`);
+GROUPS.forEach(g=>{
+  const h=document.createElement("div"); h.className="group"; h.innerHTML=`${g.title}${g.note?`<small>${g.note}</small>`:""}`;
+  strand.appendChild(h); g.el=h;
+  g.items.forEach(s=>{
+    const el=document.createElement("details"); el.className="sp"+(s.dom?" dom":""); el.id=s.id;
+    el.dataset.text=(s.nome+" "+schoolLine(s)+" "+s.fx).replace(/<[^>]+>/g,"").toLowerCase();
+    const rows= s.nv!==undefined ? [["Tempo de Conjuração",s.tempo],["Alcance",s.alc],["Componentes",s.comp],["Duração",s.dur]] : [["Uso",s.tempo],["Alcance",s.alc]];
+    const upLabel= s.nv===0?"Aprimoramento de Truque.":s.nv?"Usando um Espaço de Magia de Círculo Superior.":"Aprimoramento.";
+    el.innerHTML=`<summary><span class="nm">${s.nome}</span><span class="meta">${s.tempo}, ${s.alc}${s.conc?'<span class="c">conc.</span>':""}</span></summary>
+      <div class="card"><p class="school">${schoolLine(s)}</p>
+      <dl class="rules">${rows.map(([k,v])=>`<dt>${k}:</dt><dd>${v}</dd>`).join("")}</dl>
+      ${s.fx.split("\n").map(p=>`<p>${p}</p>`).join("")}
+      ${s.up?`<p><b>${upLabel}</b> ${s.up}</p>`:""}
+      <div class="act"></div></div>`;
+    s._el=el; strand.appendChild(el);
+  });
+});
+document.getElementById("always").innerHTML=`<h2>Sempre ativos</h2>${PASSIVES.map(([a,b])=>`<p><b>${a}.</b> ${b}</p>`).join("")}`;
+
+function renderActs(){
+  [...SPELLS,...POWERS].forEach(s=>{
+    const act=s._el.querySelector(".act"); act.innerHTML="";
+    (s.rolls||[]).forEach(r=>{
+      const b=document.createElement("button"); b.type="button"; b.className="roll";
+      b.innerHTML=`Rolar ${r.rays?"3 × ":""}${r.n}d${r.d}${r.k?"+"+r.k:""}<span>${r.lab}</span>`;
+      b.onclick=()=>{ const add=revBonus(r); const o=roll(r,0,add); toast(s.nome,o.big,o.small+(r.rays?"":revNote(r,add))); if(add) refresh(); };
+      act.appendChild(b);
+    });
+    const add=(t,ok,fn)=>{ const b=document.createElement("button"); b.type="button"; b.className="btn"; b.textContent=t; b.disabled=!ok; b.onclick=fn; act.appendChild(b); };
+    if(s.nv>0){ for(let lv=s.nv; lv<=2; lv++) add(`Gastar espaço de ${lv}º`, left("s"+lv)>0, ()=>{ if(spend("s"+lv)) used(s,lv); }); }
+    else if(s.nv===0&&s.conc) add("Marcar concentração", true, ()=>used(s,0));
+    else if(s.id==="revelacao-celestial"){
+      if(state.reveal){ const t=document.createElement("span"); t.style.cssText="font-family:var(--f-sans);font-size:.92rem;color:var(--ink-soft)"; t.textContent=`Ativa: ${FORMS[state.reveal.form].nome}, turno ${state.reveal.turn} de 10.`; act.appendChild(t); }
+      else Object.entries(FORMS).forEach(([k,F])=>add(F.nome, left("rev")>0, ()=>{ if(spend("rev")) startRev(k); }));
+    }
+    else if(s.res){ const p=POOLS.find(x=>x.id===s.res); add(`Gastar ${p.label}`, left(s.res)>0, ()=>{ if(spend(s.res)) used(s,0); }); }
+    act.hidden=!act.children.length;
+  });
+}
+function used(s,lv){
+  let note="";
+  if(s.conc){ if(state.conc&&state.conc!==s.nome) note=`${state.conc} terminou.`; state.conc=s.nome; }
+  save(); refresh();
+  const head= lv? `${s.nome}, ${lv}º círculo` : s.nome;
+  if(s.rolls){ const r=s.rolls[0], add=revBonus(r), o=roll(r, lv? lv-s.nv:0, add); toast(head,o.big,[o.small+(r.rays?"":revNote(r,add)),note].filter(Boolean).join(" ")); if(add) refresh(); }
+  else toast(head, s.conc?"Concentrando":"Usada", [lv>s.nv&&s.up?s.up:"",note].filter(Boolean).join(" "));
+}
+
+/* busca */
+document.getElementById("q").addEventListener("input",e=>{
+  const q=e.target.value.trim().toLowerCase(); let any=false;
+  GROUPS.forEach(g=>{ let v=0; g.items.forEach(s=>{ const ok=!q||s._el.dataset.text.includes(q); s._el.hidden=!ok; if(ok) v++; }); g.el.hidden=!v; if(v) any=true; });
+  document.getElementById("always").hidden=!!q; document.getElementById("empty").hidden=any;
+});
+
+const tw=document.getElementById("toasts");
+function toast(a,b,c){
+  const el=document.createElement("div"); el.className="toast"; el.title="Fechar";
+  el.innerHTML='<div class="t1"></div><div class="t2"></div><div class="t3"></div>';
+  el.children[0].textContent=a; el.children[1].textContent=b; el.children[2].textContent=c||"";
+  tw.appendChild(el); while(tw.children.length>3) tw.firstChild.remove();
+  setTimeout(()=>el.remove(),9000); el.onclick=()=>el.remove();
+}
+function refresh(){ renderPools(); renderActs(); }
+refresh();
+function headerIntro(){ document.body.classList.add("intro"); renderPools(); setTimeout(()=>document.body.classList.remove("intro"),3400); }
+
+/* abertura: a fuligem cobre tudo, agulhas costuram fios vermelhos pela tela, os fios pegam fogo e o fogo revela o grimório */
+function veil(){
+  return new Promise(done=>{
+    if(matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
+    const cv=document.getElementById("veil"); cv.hidden=false;
+    const ctx=cv.getContext("2d");
+    const W=innerWidth, H=innerHeight, dpr=Math.min(2,devicePixelRatio||1);
+    cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); ctx.setTransform(dpr,0,0,dpr,0,0);
+    const root=document.documentElement, prevOverflow=root.style.overflow; root.style.overflow="hidden";
+
+    /* fios: curvas onduladas de uma borda à outra */
+    const rnd=(a,b)=>a+Math.random()*(b-a);
+    const threads=[]; const N=W<600?6:8;
+    for(let i=0;i<N;i++){
+      let A,B;
+      if(i%2===0){ A=[-30,rnd(.05,.95)*H]; B=[W+30,rnd(.05,.95)*H]; }
+      else { A=[rnd(.05,.95)*W,-30]; B=[rnd(.05,.95)*W,H+30]; }
+      if(Math.random()<.5){ const t=A; A=B; B=t; }
+      const dx=B[0]-A[0], dy=B[1]-A[1], len=Math.hypot(dx,dy), nx=-dy/len, ny=dx/len;
+      const amp=rnd(18,60), fr=rnd(1.2,2.6), ph=rnd(0,6.3), pts=[];
+      for(let k=0;k<=140;k++){ const u=k/140, o=amp*Math.sin(u*fr*6.283+ph)*Math.sin(u*3.1416);
+        pts.push([A[0]+dx*u+nx*o, A[1]+dy*u+ny*o]); }
+      threads.push({pts, delay:i*110});
+    }
+    /* pontos de ignição sobre os fios */
+    const ign=[]; threads.forEach(t=>{ for(let k=0;k<2;k++){ const p=t.pts[Math.floor(rnd(.15,.85)*t.pts.length)]; ign.push(p); } });
+
+    /* campo de queima em baixa resolução: distância até a ignição mais próxima + ruído */
+    const S=W>1200?5:W>700?4:3, bw=Math.ceil(W/S), bh=Math.ceil(H/S);
+    const off=document.createElement("canvas"); off.width=bw; off.height=bh;
+    const octx=off.getContext("2d"), img=octx.createImageData(bw,bh), px=img.data;
+    const G=10, gw=Math.ceil(bw/G)+2, gh=Math.ceil(bh/G)+2, grid=new Float32Array(gw*gh).map(()=>Math.random());
+    const noise=(x,y)=>{ const gx=x/G, gy=y/G, x0=Math.floor(gx), y0=Math.floor(gy), fx=gx-x0, fy=gy-y0;
+      const a=grid[y0*gw+x0], b=grid[y0*gw+x0+1], c=grid[(y0+1)*gw+x0], d=grid[(y0+1)*gw+x0+1];
+      const sx=fx*fx*(3-2*fx), sy=fy*fy*(3-2*fy); return a+(b-a)*sx+(c-a)*sy+(a-b-c+d)*sx*sy; };
+    const field=new Float32Array(bw*bh); let fmin=1e9,fmax=-1e9; const diag=Math.hypot(W,H);
+    for(let y=0;y<bh;y++) for(let x=0;x<bw;x++){
+      const cx=x*S, cy=y*S; let m=1e9;
+      for(const p of ign){ const dd=(cx-p[0])**2+(cy-p[1])**2; if(dd<m) m=dd; }
+      const v=Math.sqrt(m)/diag*1.6 + noise(x,y)*.22 + noise(x*3.1,y*3.1)*.06;
+      field[y*bw+x]=v; if(v<fmin) fmin=v; if(v>fmax) fmax=v;
+    }
+    for(let i=0;i<field.length;i++) field[i]=(field[i]-fmin)/(fmax-fmin);
+
+    const STITCH=1500, last=threads[threads.length-1].delay+STITCH, IGNITE=last+150, BURN=1600, END=IGNITE+BURN;
+    const sparks=[]; let start=null, finished=false;
+    function finish(){ if(finished) return; finished=true; cv.remove(); root.style.overflow=prevOverflow; done(); }
+    cv.addEventListener("click",finish); addEventListener("keydown",finish,{once:true});
+
+    function drawVeil(th){
+      for(let i=0,j=0;i<field.length;i++,j+=4){
+        const v=th-field[i];
+        if(v>0){ px[j+3]=0; continue; }
+        if(v>-.03){ const k=1+v/.03; px[j]=170+85*k; px[j+1]=40+170*k*k; px[j+2]=15+90*k*k*k; px[j+3]=255; }
+        else if(v>-.075){ const k=(v+.075)/.045; px[j]=24+60*k; px[j+1]=12+14*k; px[j+2]=8; px[j+3]=255; }
+        else { const n=(grid[i%grid.length])*8; px[j]=23+n; px[j+1]=13+n*.5; px[j+2]=9; px[j+3]=255; }
+      }
+      octx.putImageData(img,0,0);
+      ctx.imageSmoothingEnabled=true; ctx.drawImage(off,0,0,W,H);
+      /* fagulhas que saem da borda em brasa */
+      for(let k=0;k<24;k++){ const i=(Math.random()*field.length)|0, v=th-field[i];
+        if(v<=0&&v>-.03) sparks.push({x:(i%bw)*S,y:((i/bw)|0)*S,vx:rnd(-.6,.6),vy:rnd(-2.4,-.8),life:1}); }
+    }
+    function drawThreads(t,burn){
+      threads.forEach(tr=>{
+        const s=Math.max(0,Math.min(1,(t-tr.delay)/STITCH)); if(!s) return;
+        const n=Math.max(2,Math.floor(s*tr.pts.length));
+        ctx.save();
+        ctx.globalAlpha=Math.max(0,1-burn*1.6);
+        ctx.lineWidth=2.4; ctx.lineCap="round"; ctx.setLineDash([13,9]);
+        ctx.strokeStyle= burn>0 ? `rgb(255,${Math.round(60+150*Math.min(1,burn*3))},${Math.round(40+60*Math.min(1,burn*3))})` : "#d0213a";
+        ctx.shadowColor= burn>0 ? "rgba(255,160,60,.95)" : "rgba(255,59,78,.85)"; ctx.shadowBlur= burn>0?16:9;
+        ctx.beginPath(); ctx.moveTo(tr.pts[0][0],tr.pts[0][1]); for(let k=1;k<n;k++) ctx.lineTo(tr.pts[k][0],tr.pts[k][1]); ctx.stroke();
+        if(s<1){ /* a agulha */
+          const p=tr.pts[n-1], q=tr.pts[Math.max(0,n-4)], a=Math.atan2(p[1]-q[1],p[0]-q[0]);
+          ctx.setLineDash([]); ctx.shadowBlur=6; ctx.shadowColor="rgba(255,255,255,.6)";
+          ctx.translate(p[0],p[1]); ctx.rotate(a); ctx.strokeStyle="#e8e2d6"; ctx.lineWidth=2;
+          ctx.beginPath(); ctx.moveTo(-4,0); ctx.lineTo(26,0); ctx.stroke();
+          ctx.lineWidth=1; ctx.beginPath(); ctx.ellipse(-1,0,3.5,1.6,0,0,6.283); ctx.stroke();
+        }
+        ctx.restore();
+      });
+    }
+    function frame(now){
+      if(finished) return;
+      if(start===null) start=now;
+      const t=now-start;
+      ctx.clearRect(0,0,W,H);
+      const burn=Math.max(0,Math.min(1,(t-IGNITE)/BURN));
+      if(burn<=0){ ctx.fillStyle="#170d09"; ctx.fillRect(0,0,W,H); }
+      else drawVeil(burn*1.12-.04);
+      drawThreads(t,burn);
+      for(let i=sparks.length-1;i>=0;i--){ const p=sparks[i]; p.x+=p.vx; p.y+=p.vy; p.vy+=.02; p.life-=.02;
+        if(p.life<=0){ sparks.splice(i,1); continue; }
+        ctx.fillStyle=`rgba(255,${Math.round(150+100*p.life)},80,${p.life})`; ctx.fillRect(p.x,p.y,2,2); }
+      if(sparks.length>400) sparks.splice(0,sparks.length-400);
+      if(burn<1){ ctx.font="500 13px 'Alegreya Sans',system-ui,sans-serif"; ctx.textAlign="center"; ctx.fillStyle=`rgba(205,181,146,${.55*(1-burn)})`;
+        ctx.fillText("toque para pular",W/2,H-24-(parseFloat(getComputedStyle(root).paddingBottom)||0)); }
+      if(t>=END+250&&sparks.length===0) return finish();
+      if(t>=END+1200) return finish();
+      requestAnimationFrame(frame);
+    }
+    requestAnimationFrame(frame);
+  });
+}
+veil().then(headerIntro);
+
+/* brasas, só na faixa de cima */
+(function(){
+  if(matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const cv=document.getElementById("embers"), ctx=cv.getContext("2d"); let w,h; const dpr=Math.min(2,devicePixelRatio||1);
+  function size(){ const r=cv.getBoundingClientRect(); w=r.width; h=r.height; cv.width=w*dpr; cv.height=h*dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
+  size(); addEventListener("resize",size);
+  const mk=init=>({x:Math.random()*w,y:init?Math.random()*h:h+4,r:.6+Math.random()*1.5,vy:.25+Math.random()*.55,vx:(Math.random()-.5)*.25,a:.4+Math.random()*.5,t:Math.random()*6});
+  const ps=Array.from({length:40},()=>mk(true));
+  (function tick(){
+    ctx.clearRect(0,0,w,h);
+    ps.forEach((p,i)=>{ p.y-=p.vy; p.t+=.02; p.x+=p.vx+Math.sin(p.t)*.2; const life=Math.max(0,p.y/h);
+      const f=state.reveal&&state.reveal.form;
+      ctx.beginPath(); ctx.arc(p.x,p.y,p.r,0,7);
+      ctx.fillStyle= f==="mortalha" ? `rgba(${150+Math.round(60*life)},95,255,${p.a*life})`
+        : f ? `rgba(255,${205+Math.round(45*life)},${120+Math.round(80*life)},${p.a*life})`
+        : `rgba(255,${100+Math.round(100*life)},40,${p.a*life})`;
+      ctx.shadowColor= f==="mortalha" ? "rgba(150,90,255,.9)" : f ? "rgba(255,220,130,.9)" : "rgba(255,120,40,.9)"; ctx.shadowBlur=8; ctx.fill(); if(p.y<-4) ps[i]=mk(false); });
+    requestAnimationFrame(tick);
+  })();
+})();
+</script>
+<script>
+/* versão 20261128-024324 */
+if ("serviceWorker" in navigator) {
+  addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
+}
+</script>
+</body>
+</html>
