@@ -178,9 +178,9 @@ summary .meta .c{color:var(--thread);font-weight:700;margin-left:8px}
         <p>Clérigo da Luz de nível 4, aasimar, devoto de Ithera</p>
       </div>
       <div class="nums">
-        <div><b>14</b><span>CD de magia</span></div>
-        <div><b>+6</b><span>Ataque mágico</span></div>
-        <div><b>15</b><span>CA, +1 com o cajado</span></div>
+        <div><b>15</b><span>CD de magia</span></div>
+        <div><b>+7</b><span>Ataque mágico</span></div>
+        <div><b>17</b><span>CA</span></div>
       </div>
     </div>
     <div class="pools" id="pools"></div>
@@ -224,10 +224,10 @@ const POOLS = [
 
 const SPELLS = [
   {id:"chama-sagrada", nome:"Chama Sagrada", nv:0, escola:"Evocação", cls:"Clérigo", tempo:"Ação", alc:"18 metros", comp:"V, S", dur:"Instantânea",
-   fx:"Uma chama radiante desce sobre uma criatura que você consiga ver no alcance. Ela faz uma salvaguarda de Destreza (CD 14) e, se falhar, sofre 1d8 de dano Radiante. Cobertura Parcial e Cobertura de Três Quartos não ajudam nessa salvaguarda.",
+   fx:"Uma chama radiante desce sobre uma criatura que você consiga ver no alcance. Ela faz uma salvaguarda de Destreza (CD 15) e, se falhar, sofre 1d8 de dano Radiante. Cobertura Parcial e Cobertura de Três Quartos não ajudam nessa salvaguarda.",
    up:"O dano sobe para 2d8 no nível 5, 3d8 no 11 e 4d8 no 17.", rolls:[{n:1,d:8,k:0,lab:"Radiante"}]},
   {id:"badalar-funebre", nome:"Badalar Fúnebre", nv:0, escola:"Necromancia", cls:"Clérigo", tempo:"Ação", alc:"18 metros", comp:"V, S", dur:"Instantânea",
-   fx:"Você aponta para uma criatura que consiga ver e um sino fúnebre soa perto dela, audível a até 3 metros. Ela faz uma salvaguarda de Sabedoria (CD 14). Se falhar, sofre 1d8 de dano Necrótico, ou 1d12 se já tiver perdido algum Ponto de Vida.",
+   fx:"Você aponta para uma criatura que consiga ver e um sino fúnebre soa perto dela, audível a até 3 metros. Ela faz uma salvaguarda de Sabedoria (CD 15). Se falhar, sofre 1d8 de dano Necrótico, ou 1d12 se já tiver perdido algum Ponto de Vida.",
    up:"Um dado a mais nos níveis 5 (2d8 ou 2d12), 11 e 17.", rolls:[{n:1,d:8,k:0,lab:"sem ferimento"},{n:1,d:12,k:0,lab:"já ferido"}]},
   {id:"acudir-os-moribundos", nome:"Acudir os Moribundos", nv:0, escola:"Necromancia", cls:"Clérigo", tempo:"Ação", alc:"4,5 metros", comp:"V, S", dur:"Instantânea",
    fx:"Escolha uma criatura no alcance com 0 Pontos de Vida que não esteja morta. Ela fica Estável.",
@@ -247,7 +247,7 @@ const SPELLS = [
    fx:"Uma criatura que você toque recupera 2d8 + 4 Pontos de Vida.",
    up:"A cura aumenta em 2d8 para cada círculo acima do 1º.", rolls:[{n:2,d:8,k:4,lab:"PV",heal:true,per:2}]},
   {id:"raio-guia", nome:"Raio Guia", nv:1, escola:"Evocação", cls:"Clérigo", tempo:"Ação", alc:"36 metros", comp:"V, S", dur:"1 rodada",
-   fx:"Um feixe de luz parte em direção a uma criatura no alcance. Faça um ataque mágico à distância (+6). Se acertar, ela sofre 4d6 de dano Radiante, e a próxima jogada de ataque contra ela antes do fim do seu próximo turno tem Vantagem.",
+   fx:"Um feixe de luz parte em direção a uma criatura no alcance. Faça um ataque mágico à distância (+7). Se acertar, ela sofre 4d6 de dano Radiante, e a próxima jogada de ataque contra ela antes do fim do seu próximo turno tem Vantagem.",
    up:"O dano aumenta em 1d6 para cada círculo acima do 1º.", rolls:[{n:4,d:6,k:0,lab:"Radiante",per:1}]},
   {id:"bencao", nome:"Bênção", nv:1, escola:"Encantamento", cls:"Clérigo", tempo:"Ação", alc:"9 metros", comp:"V, S, M (um Símbolo Sagrado de 5+ PO)", dur:"Concentração, até 1 minuto", conc:true,
    fx:"Até três criaturas no alcance são abençoadas. Enquanto a magia durar, sempre que uma delas fizer uma jogada de ataque ou uma salvaguarda, soma 1d4 ao resultado.",
@@ -255,13 +255,13 @@ const SPELLS = [
   {id:"escudo-da-fe", nome:"Escudo da Fé", nv:1, escola:"Abjuração", cls:"Clérigo", tempo:"Ação Bônus", alc:"18 metros", comp:"V, S, M (um pergaminho de oração)", dur:"Concentração, até 10 minutos", conc:true,
    fx:"Um campo cintilante envolve uma criatura à sua escolha no alcance e dá a ela +2 na Classe de Armadura enquanto a magia durar."},
   {id:"maos-flamejantes", nome:"Mãos Flamejantes", nv:1, dom:true, escola:"Evocação", cls:"Domínio da Luz", tempo:"Ação", alc:"Cone de 4,5 metros", comp:"V, S", dur:"Instantânea",
-   fx:"Um leque de chamas sai das suas mãos. Cada criatura no Cone faz uma salvaguarda de Destreza (CD 14), sofrendo 3d6 de dano Ígneo se falhar ou metade se passar. Objetos inflamáveis na área que ninguém esteja vestindo ou carregando pegam fogo.",
+   fx:"Um leque de chamas sai das suas mãos. Cada criatura no Cone faz uma salvaguarda de Destreza (CD 15), sofrendo 3d6 de dano Ígneo se falhar ou metade se passar. Objetos inflamáveis na área que ninguém esteja vestindo ou carregando pegam fogo.",
    up:"O dano aumenta em 1d6 para cada círculo acima do 1º.", rolls:[{n:3,d:6,k:0,lab:"Ígneo",per:1}]},
   {id:"fogo-das-fadas", nome:"Fogo das Fadas", nv:1, dom:true, escola:"Evocação", cls:"Domínio da Luz", tempo:"Ação", alc:"18 metros", comp:"V", dur:"Concentração, até 1 minuto", conc:true,
-   fx:"Objetos num Cubo de 6 metros no alcance ficam contornados por luz azul, verde ou violeta, à sua escolha. Cada criatura no Cubo faz uma salvaguarda de Destreza (CD 14) e também fica contornada se falhar. Enquanto durar, o que estiver contornado emite Penumbra num raio de 3 metros, não se beneficia da condição Invisível, e jogadas de ataque contra ele têm Vantagem se o atacante puder vê-lo."},
+   fx:"Objetos num Cubo de 6 metros no alcance ficam contornados por luz azul, verde ou violeta, à sua escolha. Cada criatura no Cubo faz uma salvaguarda de Destreza (CD 15) e também fica contornada se falhar. Enquanto durar, o que estiver contornado emite Penumbra num raio de 3 metros, não se beneficia da condição Invisível, e jogadas de ataque contra ele têm Vantagem se o atacante puder vê-lo."},
 
   {id:"arma-espiritual", nome:"Arma Espiritual", nv:2, escola:"Evocação", cls:"Clérigo", tempo:"Ação Bônus", alc:"18 metros", comp:"V, S", dur:"Concentração, até 1 minuto", conc:true,
-   fx:"Você cria uma força espectral flutuante com a forma de uma arma à sua escolha, num espaço no alcance. Ao criá-la, faça um ataque mágico corpo a corpo (+6) contra uma criatura a até 1,5 metro dela. Se acertar, causa 1d8 + 4 de dano de Energia.\nNos turnos seguintes, como Ação Bônus, você pode mover a arma até 6 metros e repetir o ataque contra uma criatura a até 1,5 metro dela.",
+   fx:"Você cria uma força espectral flutuante com a forma de uma arma à sua escolha, num espaço no alcance. Ao criá-la, faça um ataque mágico corpo a corpo (+7) contra uma criatura a até 1,5 metro dela. Se acertar, causa 1d8 + 4 de dano de Energia.\nNos turnos seguintes, como Ação Bônus, você pode mover a arma até 6 metros e repetir o ataque contra uma criatura a até 1,5 metro dela.",
    up:"O dano aumenta em 1d8 para cada círculo acima do 2º.", rolls:[{n:1,d:8,k:4,lab:"Energia",per:1}]},
   {id:"restauracao-menor", nome:"Restauração Menor", nv:2, escola:"Abjuração", cls:"Clérigo", tempo:"Ação Bônus", alc:"Toque", comp:"V, S", dur:"Instantânea",
    fx:"Você toca uma criatura e encerra nela uma destas condições: Cego, Envenenado, Paralisado ou Surdo."},
@@ -269,7 +269,7 @@ const SPELLS = [
    fx:"Escolha até três criaturas no alcance. O máximo e o atual de Pontos de Vida de cada uma aumentam em 5 enquanto a magia durar.",
    up:"Mais 5 Pontos de Vida para cada círculo acima do 2º."},
   {id:"raio-ardente", nome:"Raio Ardente", nv:2, dom:true, escola:"Evocação", cls:"Domínio da Luz", tempo:"Ação", alc:"36 metros", comp:"V, S", dur:"Instantânea",
-   fx:"Você dispara três raios de fogo, num só alvo ou em vários dentro do alcance. Faça um ataque mágico à distância (+6) para cada raio. Cada acerto causa 2d6 de dano Ígneo.",
+   fx:"Você dispara três raios de fogo, num só alvo ou em vários dentro do alcance. Faça um ataque mágico à distância (+7) para cada raio. Cada acerto causa 2d6 de dano Ígneo.",
    up:"Um raio a mais para cada círculo acima do 2º.", rolls:[{n:2,d:6,k:0,lab:"Ígneo por raio",rays:3}]},
   {id:"ver-o-invisivel", nome:"Ver o Invisível", nv:2, dom:true, escola:"Adivinhação", cls:"Domínio da Luz", tempo:"Ação", alc:"Pessoal", comp:"V, S, M (uma pitada de talco)", dur:"1 hora",
    fx:"Enquanto a magia durar, você vê criaturas e objetos com a condição Invisível como se fossem visíveis, e enxerga o Plano Etéreo. O que está lá aparece translúcido."}
@@ -277,17 +277,17 @@ const SPELLS = [
 
 const POWERS = [
   {id:"centelha-divina", nome:"Centelha Divina", sub:"Canalizar Divindade", res:"cd", tempo:"Ação", alc:"9 metros",
-   fx:"Você ergue o Símbolo Sagrado diante de outra criatura que consiga ver no alcance. Role 1d8 + 4. Escolha: a criatura recupera esse total em Pontos de Vida, ou faz uma salvaguarda de Constituição (CD 14) e sofre o total como dano Necrótico ou Radiante se falhar, ou metade se passar.",
+   fx:"Você ergue o Símbolo Sagrado diante de outra criatura que consiga ver no alcance. Role 1d8 + 4. Escolha: a criatura recupera esse total em Pontos de Vida, ou faz uma salvaguarda de Constituição (CD 15) e sofre o total como dano Necrótico ou Radiante se falhar, ou metade se passar.",
    up:"2d8 no nível 7, 3d8 no 13 e 4d8 no 18.", rolls:[{n:1,d:8,k:4,lab:"cura ou dano"}]},
   {id:"brilho-do-amanhecer", nome:"Brilho do Amanhecer", sub:"Canalizar Divindade, Domínio da Luz", dom:true, res:"cd", tempo:"Ação", alc:"Emanação de 9 metros",
-   fx:"Toda Escuridão mágica na área se desfaz. Cada criatura à sua escolha na área faz uma salvaguarda de Constituição (CD 14), sofrendo 2d10 + 4 de dano Radiante se falhar ou metade se passar.",
+   fx:"Toda Escuridão mágica na área se desfaz. Cada criatura à sua escolha na área faz uma salvaguarda de Constituição (CD 15), sofrendo 2d10 + 4 de dano Radiante se falhar ou metade se passar.",
    rolls:[{n:2,d:10,k:4,lab:"Radiante"}]},
   {id:"expulsar-mortos-vivos", nome:"Expulsar Mortos-Vivos", sub:"Canalizar Divindade", res:"cd", tempo:"Ação", alc:"9 metros",
-   fx:"Cada Morto-Vivo à sua escolha no alcance faz uma salvaguarda de Sabedoria (CD 14). Se falhar, fica Amedrontado e Incapacitado por 1 minuto e usa seus turnos para se afastar de você o máximo que puder. O efeito acaba nele se sofrer dano, se você ficar Incapacitado ou se morrer."},
+   fx:"Cada Morto-Vivo à sua escolha no alcance faz uma salvaguarda de Sabedoria (CD 15). Se falhar, fica Amedrontado e Incapacitado por 1 minuto e usa seus turnos para se afastar de você o máximo que puder. O efeito acaba nele se sofrer dano, se você ficar Incapacitado ou se morrer."},
   {id:"labareda-protetora", nome:"Labareda Protetora", sub:"Domínio da Luz", dom:true, res:"flare", tempo:"Reação", alc:"9 metros",
    fx:"Quando uma criatura que você consiga ver no alcance fizer uma jogada de ataque, um clarão impõe Desvantagem nessa jogada. Quatro usos (seu modificador de Sabedoria), que voltam no Descanso Longo."},
   {id:"escudo-arcano", nome:"Escudo Arcano", sub:"Cajado de Vidro", tempo:"Reação", alc:"Pessoal",
-   fx:"Quando for alvo de um ataque, você ganha +5 na Classe de Armadura contra esse ataque. Mísseis Mágicos são bloqueados por completo."},
+   fx:"Quando for alvo de um ataque, você ganha +5 na Classe de Armadura contra esse ataque (CA 22). Mísseis Mágicos são bloqueados por completo."},
   {id:"maos-curativas", nome:"Mãos Curativas", sub:"Traço de aasimar", res:"hands", tempo:"Ação", alc:"Toque",
    fx:"Você toca uma criatura e rola 2d4 (um d4 por ponto de Bônus de Proficiência). Ela recupera o total em Pontos de Vida. Uma vez por Descanso Longo.",
    rolls:[{n:2,d:4,k:0,lab:"PV"}]},
@@ -299,7 +299,8 @@ const POWERS = [
 ];
 
 const PASSIVES = [
-  ["Cajado de Vidro", "+1 na Classe de Armadura enquanto você o segura."],
+  ["Classe de Armadura 17", "Camisão de malha 13 + Destreza 1, escudo +2 e Cajado de Vidro +1 enquanto você o segura."],
+  ["Anel mágico", "+1 nas jogadas de ataque mágico e na CD das suas magias. Já incluído: CD 15, ataque +7."],
   ["Conjurador Bélico", "Vantagem em salvaguardas de Constituição para manter a Concentração. Quando uma criatura provoca seu Ataque de Oportunidade, você pode usar a Reação para conjurar nela uma magia de uma ação que tenha só ela como alvo. Faz os gestos das magias com as mãos ocupadas."],
   ["Taumaturgo", "+4 em testes de Inteligência (Arcanismo ou Religião)."],
   ["Legado celestial", "Resistência a dano Necrótico e Radiante. Visão no Escuro de 18 metros."]
@@ -601,7 +602,7 @@ veil().then(headerIntro);
 })();
 </script>
 <script>
-/* versão 20261128-024324 */
+/* versão 20261210-012505 */
 if ("serviceWorker" in navigator) {
   addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 }
