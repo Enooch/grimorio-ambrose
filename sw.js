@@ -1,4 +1,4 @@
-const CACHE = "grimorio-20261210-014908";
+const CACHE = "grimorio-20261210-020023";
 const CORE = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./apple-touch-icon.png"];
 
 self.addEventListener("install", e => {

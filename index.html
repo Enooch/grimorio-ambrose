@@ -29,13 +29,14 @@ img{max-width:100%}
   --ink:#2b1d14; --ink-soft:#5c4633; --ink-faint:#8c735b;
   --rubric:#7a1a12; --thread:#c0182f; --glow:#ff3b4e; --ember:#ff7a1f; --flame:#ffb347;
   --rule:#d2b98c;
+  --dt-rad:#a36a00; --dt-fire:#c2410c; --dt-nec:#6a2c9e; --dt-force:#2b5c9a; --dt-heal:#2f6b3a;
   --f-body:"Alegreya","Iowan Old Style","Palatino Linotype",Georgia,serif;
   --f-sc:"Alegreya SC","Alegreya","Palatino Linotype",Georgia,serif;
   --f-sans:"Alegreya Sans","Segoe UI",system-ui,sans-serif;
   color-scheme:light;
 }
 *{box-sizing:border-box}
-body{background:var(--paper);color:var(--ink);font-family:var(--f-body);font-size:18px;line-height:1.5}
+body{--age:0;background:color-mix(in srgb,var(--paper),#b98a4e calc(var(--age) * 38%));transition:background-color 1.2s;color:var(--ink);font-family:var(--f-body);font-size:18px;line-height:1.5}
 button{font:inherit;color:inherit}
 :focus-visible{outline:2px solid var(--ember);outline-offset:2px}
 .wrap{max-width:900px;margin:0 auto;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px))}
@@ -104,8 +105,9 @@ button{font:inherit;color:inherit}
 .strand{position:relative;padding-left:34px}
 .strand::before{content:"";position:absolute;left:11px;top:0;bottom:0;width:3px;border-radius:2px;
   background:linear-gradient(var(--thread),var(--thread));box-shadow:0 0 0 .5px rgba(122,26,18,.4)}
-.group{margin:26px 0 4px;position:relative;font-family:var(--f-sc);font-weight:700;font-size:1.25rem;color:var(--rubric)}
-.group small{font-family:var(--f-body);font-weight:400;font-style:italic;font-size:.9rem;color:var(--ink-faint);margin-left:8px}
+.group{margin:34px 0 6px;position:relative;display:flex;align-items:baseline;gap:10px;font-family:var(--f-sc);font-weight:700;font-size:1.32rem;letter-spacing:.03em;color:var(--rubric)}
+.group::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--rule),transparent);align-self:center}
+.group small{font-family:var(--f-body);font-weight:400;font-style:italic;font-size:.9rem;letter-spacing:0;color:var(--ink-faint)}
 
 details.sp{position:relative;border-bottom:1px solid rgba(210,185,140,.6)}
 details.sp::before{content:"";position:absolute;left:-28px;top:17px;width:13px;height:13px;border-radius:50%;background:var(--thread);border:2px solid var(--paper);box-shadow:0 0 0 1px var(--thread)}
@@ -115,21 +117,30 @@ summary{list-style:none;cursor:pointer;display:grid;grid-template-columns:minmax
 summary::-webkit-details-marker{display:none}
 summary .nm{font-family:var(--f-sc);font-weight:700;font-size:1.22rem;color:var(--ink);line-height:1.2}
 summary:hover .nm{color:var(--rubric)}
-summary .meta{font-family:var(--f-sans);font-size:.9rem;color:var(--ink-soft);white-space:nowrap;font-variant-numeric:tabular-nums}
+summary .meta{font-family:var(--f-sans);font-size:.86rem;color:var(--ink-soft);white-space:nowrap;font-variant-numeric:tabular-nums}
 summary .meta .c{color:var(--thread);font-weight:700;margin-left:8px}
 @media (max-width:520px){summary{grid-template-columns:minmax(0,1fr)}summary .meta{white-space:normal}}
 
-.card{padding:2px 0 18px;max-width:64ch}
-.card .school{margin:0 0 8px;font-style:italic;color:var(--ink)}
-.rules{display:grid;grid-template-columns:max-content 1fr;gap:1px 10px;margin:0 0 10px;font-family:var(--f-sans);font-size:.95rem}
-.rules dt{font-weight:700}
+.card{padding:2px 0 20px;max-width:62ch}
+.card .school{display:flex;flex-wrap:wrap;justify-content:space-between;gap:2px 12px;margin:0 0 10px;font-style:italic;font-size:.98rem;color:var(--ink-soft)}
+.card .school .pg{font-family:var(--f-sans);font-style:normal;font-size:.8rem;color:var(--ink-faint);font-variant-numeric:tabular-nums}
+.rules{display:grid;grid-template-columns:max-content 1fr;gap:2px 12px;margin:0 0 12px;padding:8px 0;border-block:1px solid rgba(210,185,140,.7);font-family:var(--f-sans);font-size:.92rem}
+.rules dt{font-weight:700;color:var(--rubric)}
 .rules dd{margin:0}
-.card p{margin:0 0 .5em}
-.card p b{font-weight:700;font-style:italic}
+.card p{margin:0 0 .6em;font-size:1rem;line-height:1.58}
+.card p b{font-family:var(--f-sc);font-weight:700;font-style:normal;color:var(--rubric)}
 .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .dice{font-family:var(--f-sans);font-weight:700;font-size:.95rem;border-radius:3px;padding:5px 12px;background:var(--thread);color:#fff4e6;font-variant-numeric:tabular-nums}
 .dice span{font-weight:400;opacity:.9;margin-left:5px}
 .dice .rv{font-weight:700;opacity:1;color:#ffe08a;margin-left:6px}
+.dt{font-weight:700;white-space:nowrap;color:var(--c);text-decoration:underline;text-decoration-color:color-mix(in srgb,var(--c) 45%,transparent);text-decoration-thickness:2px;text-underline-offset:3px}
+.dt::before{content:"";display:inline-block;width:.42em;height:.42em;margin:0 .28em .1em .05em;transform:rotate(45deg);background:var(--c);box-shadow:0 0 5px color-mix(in srgb,var(--c) 70%,transparent)}
+.dt-rad{--c:var(--dt-rad)} .dt-fire{--c:var(--dt-fire)} .dt-nec{--c:var(--dt-nec)} .dt-force{--c:var(--dt-force)}
+.dice.dt-rad{background:linear-gradient(135deg,#b07a0c,#7d5205)} .dice.dt-fire{background:linear-gradient(135deg,#d4501a,#9a2c0a)}
+.dice.dt-nec{background:linear-gradient(135deg,#7a3bb0,#4a1d75)} .dice.dt-force{background:linear-gradient(135deg,#3a6db0,#1f4478)}
+.dice.dt-heal{background:linear-gradient(135deg,#3d7f48,#24502c)} .dice.dt-mix{background:linear-gradient(135deg,#7a3bb0 0%,#7a3bb0 48%,#b07a0c 52%,#b07a0c 100%)}
+.dnote.warn{color:var(--thread);font-weight:700}
+details.sp.clash summary .meta .c::after{content:" troca a atual";font-weight:400}
 .dnote{flex-basis:100%;font-family:var(--f-sans);font-size:.85rem;color:var(--ink-soft);margin:0}
 .btn{font-family:var(--f-sans);font-size:.92rem;border:1px solid var(--rubric);background:transparent;color:var(--rubric);border-radius:3px;padding:4px 12px;cursor:pointer}
 .btn:hover:not(:disabled){background:var(--rubric);color:var(--paper)}
@@ -139,8 +150,15 @@ summary .meta .c{color:var(--thread);font-weight:700;margin-left:8px}
 .always h2{font-family:var(--f-sc);font-weight:700;font-size:1.25rem;color:var(--rubric);margin:0 0 8px}
 .always p{margin:0 0 8px}
 .always b{font-family:var(--f-sc);font-weight:700}
+.always .pg{font-family:var(--f-sans);font-size:.8rem;color:var(--ink-faint);white-space:nowrap}
 .empty{font-style:italic;color:var(--ink-faint)}
 
+.age{position:fixed;inset:0;pointer-events:none;z-index:15;opacity:var(--age);transition:opacity 1.2s ease;
+  background:
+    radial-gradient(ellipse 120% 95% at 50% 50%,transparent 58%,rgba(120,60,20,.22) 74%,rgba(58,22,8,.62) 90%,rgba(23,13,9,.92) 100%),
+    radial-gradient(circle at 0 0,rgba(23,13,9,.85),transparent 22%),radial-gradient(circle at 100% 0,rgba(23,13,9,.7),transparent 18%),
+    radial-gradient(circle at 0 100%,rgba(23,13,9,.75),transparent 20%),radial-gradient(circle at 100% 100%,rgba(23,13,9,.9),transparent 24%);
+  box-shadow:inset 0 0 14px rgba(255,122,31,.55),inset 0 0 40px rgba(192,24,47,.25)}
 .toasts{position:fixed;right:max(16px,calc(env(safe-area-inset-right,0px) + 16px));bottom:calc(env(safe-area-inset-bottom,0px) + 16px);z-index:20;display:flex;flex-direction:column;gap:8px;max-width:min(340px,calc(100vw - 32px))}
 .toast{background:var(--soot);color:#f3dfc0;border-left:3px solid var(--glow);padding:10px 14px;box-shadow:0 10px 30px rgba(0,0,0,.45),0 0 20px rgba(255,59,78,.25);cursor:pointer}
 .toast .t1{font-family:var(--f-sc);font-weight:700;color:#cdb592}
@@ -226,6 +244,7 @@ summary .meta .c{color:var(--thread);font-weight:700;margin-left:8px}
   <p class="empty" id="empty" hidden>Nada encontrado. Procure pelo nome ou por um efeito, como Cego ou Radiante.</p>
   <section class="always" id="always"></section>
 </main>
+<div class="age" id="age" aria-hidden="true"></div>
 <div class="toasts" id="toasts" aria-live="polite"></div>
 <canvas id="veil" aria-hidden="true"></canvas>
 
@@ -319,9 +338,9 @@ const POWERS = [
 const PASSIVES = [
   ["Classe de Armadura 17", "Camisão de malha 13 + Destreza 1, escudo +2 e Cajado de Vidro +1 enquanto você o segura."],
   ["Anel mágico", "+1 nas jogadas de ataque mágico, na CD, no dano e na cura das suas magias e do Canalizar Divindade. Já incluído: CD 15, ataque +7, e o +1 de dano e de cura já está somado nas fórmulas."],
-  ["Conjurador Bélico", "Vantagem em salvaguardas de Constituição para manter a Concentração. Quando uma criatura provoca seu Ataque de Oportunidade, você pode usar a Reação para conjurar nela uma magia de uma ação que tenha só ela como alvo. Faz os gestos das magias com as mãos ocupadas."],
-  ["Taumaturgo", "+4 em testes de Inteligência (Arcanismo ou Religião)."],
-  ["Legado celestial", "Resistência a dano Necrótico e Radiante. Visão no Escuro de 18 metros."]
+  ["Conjurador Bélico", "Vantagem em salvaguardas de Constituição para manter a Concentração. Quando uma criatura provoca seu Ataque de Oportunidade, você pode usar a Reação para conjurar nela uma magia de uma ação que tenha só ela como alvo. Faz os gestos das magias com as mãos ocupadas.", 203],
+  ["Taumaturgo", "+4 em testes de Inteligência (Arcanismo ou Religião).", 82],
+  ["Legado celestial", "Resistência a dano Necrótico e Radiante. Visão no Escuro de 18 metros.", 186]
 ];
 
 const GROUPS = [
@@ -369,6 +388,9 @@ function renderPools(){
     g.appendChild(t); box.appendChild(g);
   });
   prevPools=Object.fromEntries(POOLS.map(p=>[p.id,[...state[p.id]]]));
+  /* a página envelhece conforme os espaços de magia e o Canalizar acabam */
+  const magic=["s1","s2","cd"], tot=magic.reduce((a,id)=>a+state[id].length,0), gone=magic.reduce((a,id)=>a+state[id].length-left(id),0);
+  document.body.style.setProperty("--age",(gone/tot).toFixed(3));
   const c=document.getElementById("conc"); c.innerHTML="";
   if(state.conc){
     c.className="conc";
@@ -416,6 +438,19 @@ function formula(s,r,extra=0){
   return {f:`${r.n+(r.per||0)*extra}d${r.d}${mod}`, lab:r.lab};
 }
 
+/* páginas do Livro do Jogador (2024, edição em português) */
+const PAGES={"chama-sagrada":253,"badalar-funebre":246,"acudir-os-moribundos":239,"resistencia":327,"taumaturgia":335,"luz":299,
+  "palavra-curativa":313,"curar-ferimentos":266,"raio-guia":323,"bencao":248,"escudo-da-fe":278,"maos-flamejantes":303,"fogo-das-fadas":283,
+  "arma-espiritual":243,"restauracao-menor":329,"auxilio":246,"raio-ardente":322,"ver-o-invisivel":341,
+  "centelha-divina":82,"brilho-do-amanhecer":86,"expulsar-mortos-vivos":82,"labareda-protetora":86,
+  "maos-curativas":186,"revelacao-celestial":186,"medico-de-combate":201};
+const pageRef=s=> s.id==="escudo-arcano" ? "item da campanha; efeito da magia em LdJ p. 277" : PAGES[s.id] ? `LdJ p. ${PAGES[s.id]}` : "";
+
+/* destaque do tipo de dano no texto */
+const DT={Radiante:"rad","Ígneo":"fire","Ígneos":"fire","Necrótico":"nec",Energia:"force"};
+const markDmg=t=>t.replace(/(?<![\wÀ-ÿ])(Radiante|Ígneos?|Necrótico|Energia)(?![\wÀ-ÿ])/g,(m)=>`<span class="dt dt-${DT[m]}">${m}</span>`);
+const dtClass=lab=> /PV/.test(lab)?"dt-heal": /Necrótico ou Radiante/.test(lab)?"dt-mix": /Radiante/.test(lab)?"dt-rad": /Ígneo/.test(lab)?"dt-fire": /Necrótico/.test(lab)?"dt-nec": /Energia/.test(lab)?"dt-force":"";
+
 /* fio de magias */
 const strand=document.getElementById("strand");
 const schoolLine=s=> s.sub || (s.nv===0?`Truque de ${s.escola} (${s.cls})`:`${s.nv}º círculo, ${s.escola} (${s.cls})`);
@@ -428,21 +463,21 @@ GROUPS.forEach(g=>{
     const rows= s.nv!==undefined ? [["Tempo de Conjuração",s.tempo],["Alcance",s.alc],["Componentes",s.comp],["Duração",s.dur]] : [["Uso",s.tempo],["Alcance",s.alc]];
     const upLabel= s.nv===0?"Aprimoramento de Truque.":s.nv?"Usando um Espaço de Magia de Círculo Superior.":"Aprimoramento.";
     el.innerHTML=`<summary><span class="nm">${s.nome}</span><span class="meta">${s.tempo}, ${s.alc}${s.conc?'<span class="c">conc.</span>':""}</span></summary>
-      <div class="card"><p class="school">${schoolLine(s)}</p>
+      <div class="card"><p class="school"><span>${schoolLine(s)}</span>${pageRef(s)?`<span class="pg">${pageRef(s)}</span>`:""}</p>
       <dl class="rules">${rows.map(([k,v])=>`<dt>${k}:</dt><dd>${v}</dd>`).join("")}</dl>
-      ${s.fx.split("\n").map(p=>`<p>${p}</p>`).join("")}
+      ${s.fx.split("\n").map(p=>`<p>${markDmg(p)}</p>`).join("")}
       ${s.up?`<p><b>${upLabel}</b> ${s.up}</p>`:""}
       <div class="act"></div></div>`;
     s._el=el; strand.appendChild(el);
   });
 });
-document.getElementById("always").innerHTML=`<h2>Sempre ativos</h2>${PASSIVES.map(([a,b])=>`<p><b>${a}.</b> ${b}</p>`).join("")}`;
+document.getElementById("always").innerHTML=`<h2>Sempre ativos</h2>${PASSIVES.map(([a,b,pg])=>`<p><b>${a}.</b> ${markDmg(b)}${pg?` <span class="pg">LdJ p. ${pg}</span>`:""}</p>`).join("")}`;
 
 function renderActs(){
   [...SPELLS,...POWERS].forEach(s=>{
     const act=s._el.querySelector(".act"); act.innerHTML="";
     (s.rolls||[]).forEach(r=>{
-      const o=formula(s,r), c=document.createElement("span"); c.className="dice";
+      const o=formula(s,r), c=document.createElement("span"); c.className=("dice "+dtClass(r.lab)).trim();
       c.innerHTML=`${o.f}<span>${o.lab}</span>${revOn(r)?`<span class="rv">+2 ${FORMS[state.reveal.form].tipo}</span>`:""}`;
       act.appendChild(c);
     });
@@ -454,6 +489,9 @@ function renderActs(){
       else Object.entries(FORMS).forEach(([k,F])=>add(F.nome, left("rev")>0, ()=>{ if(spend("rev")) startRev(k); }));
     }
     else if(s.res){ const p=POOLS.find(x=>x.id===s.res); add(`Gastar ${p.label}`, left(s.res)>0, ()=>{ if(spend(s.res)) used(s,0); }); }
+    const clash= s.conc && state.conc && state.conc!==s.nome;
+    s._el.classList.toggle("clash", !!clash);
+    if(clash){ const w=document.createElement("p"); w.className="dnote warn"; w.textContent=`Você está concentrado em ${state.conc}. Conjurar esta magia encerra ${state.conc}.`; act.appendChild(w); }
     if((s.rolls||[]).some(r=>r.heal)){ const n=document.createElement("p"); n.className="dnote"; n.textContent="Curandeiro: se cair 1 num dado de cura, role esse dado de novo."; act.appendChild(n); }
     act.hidden=!act.children.length;
   });
@@ -626,7 +664,7 @@ veil().then(()=>{ const f=document.querySelector(".fire"); f.classList.add("flar
 })();
 </script>
 <script>
-/* versão 20261210-014908 */
+/* versão 20261210-020023 */
 if ("serviceWorker" in navigator) {
   addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 }
