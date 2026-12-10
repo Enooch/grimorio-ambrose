@@ -129,19 +129,12 @@ summary .meta .c{color:var(--thread);font-weight:700;margin-left:8px}
 @media (prefers-reduced-motion:no-preference){.toast{animation:in .2s ease-out}@keyframes in{from{transform:translateY(8px);opacity:0}}}
 
 /* abertura: fios costuram a tela e queimam */
-#veil{position:fixed;inset:0;width:100%;height:100%;z-index:50;cursor:pointer;background:transparent}
+#veil{position:fixed;inset:0;width:100%;height:100%;z-index:50;cursor:pointer;background:#170d09}
+@media (prefers-reduced-motion:reduce){#veil{display:none}}
 
 /* fios que costuram a faixa */
 .weave{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
 .weave path{fill:none;stroke:var(--glow);stroke-width:1.6;opacity:.22;filter:drop-shadow(0 0 4px var(--glow));transition:opacity .6s}
-.intro .weave path{opacity:.95;stroke-dasharray:1;stroke-dashoffset:1;animation:sew 1.6s cubic-bezier(.65,.05,.3,1) forwards,settle .9s 2s forwards}
-.intro .weave path:nth-child(2){animation-delay:.18s,2.1s}
-.intro .weave path:nth-child(3){animation-delay:.36s,2.2s}
-.intro .weave path:nth-child(4){animation-delay:.54s,2.3s}
-@keyframes sew{to{stroke-dashoffset:0}}
-@keyframes settle{to{opacity:.22}}
-.intro .st:not(.spent)::before{animation:ignite .5s calc(1.3s + var(--i) * 45ms) both}
-@keyframes ignite{from{opacity:0;transform:scaleX(.15)}60%{opacity:1;box-shadow:0 0 12px var(--glow),0 0 28px var(--glow)}to{opacity:1;transform:none}}
 
 /* revelação celestial */
 .fire[data-rev] .weave path{opacity:.7}
@@ -156,9 +149,8 @@ summary .meta .c{color:var(--thread);font-weight:700;margin-left:8px}
 .revbar .ghost{padding:2px 10px}
 .form-pick{display:flex;flex-wrap:wrap;gap:8px}
 @media (prefers-reduced-motion:reduce){
-  .intro .weave path,.fire.flare .weave path{animation:none!important;stroke-dashoffset:0!important;opacity:.22}
+  .fire.flare .weave path{animation:none!important;stroke-dashoffset:0!important;opacity:.22}
   .fire[data-rev] .weave path{opacity:.7!important}
-  .intro .st::before{animation:none!important}
 }
 </style>
 </head>
@@ -209,7 +201,7 @@ summary .meta .c{color:var(--thread);font-weight:700;margin-left:8px}
   <section class="always" id="always"></section>
 </main>
 <div class="toasts" id="toasts" aria-live="polite"></div>
-<canvas id="veil" aria-hidden="true" hidden></canvas>
+<canvas id="veil" aria-hidden="true"></canvas>
 
 <script>
 const POOLS = [
@@ -300,7 +292,7 @@ const POWERS = [
 
 const PASSIVES = [
   ["Classe de Armadura 17", "Camisão de malha 13 + Destreza 1, escudo +2 e Cajado de Vidro +1 enquanto você o segura."],
-  ["Anel mágico", "+1 nas jogadas de ataque mágico e na CD das suas magias. Já incluído: CD 15, ataque +7."],
+  ["Anel mágico", "+1 nas jogadas de ataque mágico, na CD e no dano das suas magias. Já incluído: CD 15, ataque +7, e o +1 de dano entra sozinho nas rolagens."],
   ["Conjurador Bélico", "Vantagem em salvaguardas de Constituição para manter a Concentração. Quando uma criatura provoca seu Ataque de Oportunidade, você pode usar a Reação para conjurar nela uma magia de uma ação que tenha só ela como alvo. Faz os gestos das magias com as mãos ocupadas."],
   ["Taumaturgo", "+4 em testes de Inteligência (Arcanismo ou Religião)."],
   ["Legado celestial", "Resistência a dano Necrótico e Radiante. Visão no Escuro de 18 metros."]
@@ -392,13 +384,15 @@ document.getElementById("long").onclick=()=>{ POOLS.forEach(p=>{ if(p.rest!=="no
 
 /* dados */
 const d=n=>1+Math.floor(Math.random()*n);
-function roll(r,extra,add=0){
-  if(r.rays){ const n=r.rays+extra, parts=[]; for(let i=0;i<n;i++) parts.push(d(6)+d(6)+(i===0?add:0));
-    return {big:parts.join(", "), small:`${n} raios de 2d6 Ígneo. Some só os que acertarem.${add?" O primeiro já tem os +2; se ele errar, some os +2 no próximo que acertar.":""}`}; }
+const RING=1;
+const ringOf=(s,r)=> s.nv!==undefined&&isDmg(r) ? RING : 0;
+function roll(r,extra,add=0,ring=0){
+  if(r.rays){ const n=r.rays+extra, parts=[]; for(let i=0;i<n;i++) parts.push(d(6)+d(6)+ring+(i===0?add:0));
+    return {big:parts.join(", "), small:`${n} raios de 2d6${ring?" + "+ring:""} Ígneo (o +${ring} é do anel). Some só os que acertarem.${add?" O primeiro já tem os +2; se ele errar, some os +2 no próximo que acertar.":""}`}; }
   const n=r.n+(r.per||0)*extra, dice=[], re=[];
   for(let i=0;i<n;i++){ let v=d(r.d); if(r.heal&&v===1){ const w=d(r.d); re.push(w); v=w; } dice.push(v); }
-  const total=dice.reduce((a,b)=>a+b,0)+r.k+add;
-  let small=`${n}d${r.d}${r.k?" + "+r.k:""}: ${dice.join(", ")}${r.k?" + "+r.k:""}`;
+  const total=dice.reduce((a,b)=>a+b,0)+r.k+ring+add;
+  let small=`${n}d${r.d}${r.k?" + "+r.k:""}${ring?" + "+ring+" do anel":""}: ${dice.join(", ")}${r.k?" + "+r.k:""}${ring?" + "+ring:""}`;
   if(re.length) small+=". 1 rolado de novo pelo Curandeiro.";
   return {big:`${total} ${r.lab}`, small};
 }
@@ -430,8 +424,9 @@ function renderActs(){
     const act=s._el.querySelector(".act"); act.innerHTML="";
     (s.rolls||[]).forEach(r=>{
       const b=document.createElement("button"); b.type="button"; b.className="roll";
-      b.innerHTML=`Rolar ${r.rays?"3 × ":""}${r.n}d${r.d}${r.k?"+"+r.k:""}<span>${r.lab}</span>`;
-      b.onclick=()=>{ const add=revBonus(r); const o=roll(r,0,add); toast(s.nome,o.big,o.small+(r.rays?"":revNote(r,add))); if(add) refresh(); };
+      const ring=ringOf(s,r), k=r.k+ring;
+      b.innerHTML=`Rolar ${r.rays?"3 × ":""}${r.n}d${r.d}${k?"+"+k:""}<span>${r.lab}</span>`;
+      b.onclick=()=>{ const add=revBonus(r); const o=roll(r,0,add,ring); toast(s.nome,o.big,o.small+(r.rays?"":revNote(r,add))); if(add) refresh(); };
       act.appendChild(b);
     });
     const add=(t,ok,fn)=>{ const b=document.createElement("button"); b.type="button"; b.className="btn"; b.textContent=t; b.disabled=!ok; b.onclick=fn; act.appendChild(b); };
@@ -450,7 +445,7 @@ function used(s,lv){
   if(s.conc){ if(state.conc&&state.conc!==s.nome) note=`${state.conc} terminou.`; state.conc=s.nome; }
   save(); refresh();
   const head= lv? `${s.nome}, ${lv}º círculo` : s.nome;
-  if(s.rolls){ const r=s.rolls[0], add=revBonus(r), o=roll(r, lv? lv-s.nv:0, add); toast(head,o.big,[o.small+(r.rays?"":revNote(r,add)),note].filter(Boolean).join(" ")); if(add) refresh(); }
+  if(s.rolls){ const r=s.rolls[0], add=revBonus(r), o=roll(r, lv? lv-s.nv:0, add, ringOf(s,r)); toast(head,o.big,[o.small+(r.rays?"":revNote(r,add)),note].filter(Boolean).join(" ")); if(add) refresh(); }
   else toast(head, s.conc?"Concentrando":"Usada", [lv>s.nv&&s.up?s.up:"",note].filter(Boolean).join(" "));
 }
 
@@ -471,15 +466,14 @@ function toast(a,b,c){
 }
 function refresh(){ renderPools(); renderActs(); }
 refresh();
-function headerIntro(){ document.body.classList.add("intro"); renderPools(); setTimeout(()=>document.body.classList.remove("intro"),3400); }
 
 /* abertura: a fuligem cobre tudo, agulhas costuram fios vermelhos pela tela, os fios pegam fogo e o fogo revela o grimório */
 function veil(){
   return new Promise(done=>{
-    if(matchMedia("(prefers-reduced-motion: reduce)").matches) return done();
-    const cv=document.getElementById("veil"); cv.hidden=false;
+    const cv=document.getElementById("veil");
+    if(matchMedia("(prefers-reduced-motion: reduce)").matches){ cv.remove(); return done(); }
     const ctx=cv.getContext("2d");
-    const W=innerWidth, H=innerHeight, dpr=Math.min(2,devicePixelRatio||1);
+    const W=cv.clientWidth||innerWidth, H=cv.clientHeight||innerHeight, dpr=Math.min(2,devicePixelRatio||1);
     cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr); ctx.setTransform(dpr,0,0,dpr,0,0);
     const root=document.documentElement, prevOverflow=root.style.overflow; root.style.overflow="hidden";
 
@@ -498,15 +492,16 @@ function veil(){
       threads.push({pts, delay:i*110});
     }
     /* pontos de ignição sobre os fios */
-    const ign=[]; threads.forEach(t=>{ for(let k=0;k<2;k++){ const p=t.pts[Math.floor(rnd(.15,.85)*t.pts.length)]; ign.push(p); } });
+    const ign=[]; threads.forEach(t=>{ for(let k=0;k<3;k++){ const p=t.pts[Math.floor(rnd(.1,.9)*t.pts.length)]; ign.push(p); } });
 
     /* campo de queima em baixa resolução: distância até a ignição mais próxima + ruído */
     const S=W>1200?5:W>700?4:3, bw=Math.ceil(W/S), bh=Math.ceil(H/S);
     const off=document.createElement("canvas"); off.width=bw; off.height=bh;
     const octx=off.getContext("2d"), img=octx.createImageData(bw,bh), px=img.data;
     const G=10, gw=Math.ceil(bw/G)+2, gh=Math.ceil(bh/G)+2, grid=new Float32Array(gw*gh).map(()=>Math.random());
+    const at=(i,j)=>grid[((j%gh)+gh)%gh*gw+((i%gw)+gw)%gw];
     const noise=(x,y)=>{ const gx=x/G, gy=y/G, x0=Math.floor(gx), y0=Math.floor(gy), fx=gx-x0, fy=gy-y0;
-      const a=grid[y0*gw+x0], b=grid[y0*gw+x0+1], c=grid[(y0+1)*gw+x0], d=grid[(y0+1)*gw+x0+1];
+      const a=at(x0,y0), b=at(x0+1,y0), c=at(x0,y0+1), d=at(x0+1,y0+1);
       const sx=fx*fx*(3-2*fx), sy=fy*fy*(3-2*fy); return a+(b-a)*sx+(c-a)*sy+(a-b-c+d)*sx*sy; };
     const field=new Float32Array(bw*bh); let fmin=1e9,fmax=-1e9; const diag=Math.hypot(W,H);
     for(let y=0;y<bh;y++) for(let x=0;x<bw;x++){
@@ -517,8 +512,8 @@ function veil(){
     }
     for(let i=0;i<field.length;i++) field[i]=(field[i]-fmin)/(fmax-fmin);
 
-    const STITCH=1500, last=threads[threads.length-1].delay+STITCH, IGNITE=last+150, BURN=1600, END=IGNITE+BURN;
-    const sparks=[]; let start=null, finished=false;
+    const STITCH=1500, last=threads[threads.length-1].delay+STITCH, IGNITE=last+150, BURN=2300, END=IGNITE+BURN;
+    const sparks=[]; let start=null, finished=false; const padB=parseFloat(getComputedStyle(root).paddingBottom)||0;
     function finish(){ if(finished) return; finished=true; cv.remove(); root.style.overflow=prevOverflow; done(); }
     cv.addEventListener("click",finish); addEventListener("keydown",finish,{once:true});
 
@@ -526,22 +521,22 @@ function veil(){
       for(let i=0,j=0;i<field.length;i++,j+=4){
         const v=th-field[i];
         if(v>0){ px[j+3]=0; continue; }
-        if(v>-.03){ const k=1+v/.03; px[j]=170+85*k; px[j+1]=40+170*k*k; px[j+2]=15+90*k*k*k; px[j+3]=255; }
-        else if(v>-.075){ const k=(v+.075)/.045; px[j]=24+60*k; px[j+1]=12+14*k; px[j+2]=8; px[j+3]=255; }
+        if(v>-.045){ const k=1+v/.045; px[j]=170+85*k; px[j+1]=40+170*k*k; px[j+2]=15+90*k*k*k; px[j+3]=255; }
+        else if(v>-.12){ const k=(v+.12)/.075; px[j]=24+70*k; px[j+1]=12+18*k; px[j+2]=8; px[j+3]=255; }
         else { const n=(grid[i%grid.length])*8; px[j]=23+n; px[j+1]=13+n*.5; px[j+2]=9; px[j+3]=255; }
       }
       octx.putImageData(img,0,0);
       ctx.imageSmoothingEnabled=true; ctx.drawImage(off,0,0,W,H);
       /* fagulhas que saem da borda em brasa */
       for(let k=0;k<24;k++){ const i=(Math.random()*field.length)|0, v=th-field[i];
-        if(v<=0&&v>-.03) sparks.push({x:(i%bw)*S,y:((i/bw)|0)*S,vx:rnd(-.6,.6),vy:rnd(-2.4,-.8),life:1}); }
+        if(v<=0&&v>-.045) sparks.push({x:(i%bw)*S,y:((i/bw)|0)*S,vx:rnd(-.6,.6),vy:rnd(-2.4,-.8),life:1}); }
     }
     function drawThreads(t,burn){
       threads.forEach(tr=>{
         const s=Math.max(0,Math.min(1,(t-tr.delay)/STITCH)); if(!s) return;
         const n=Math.max(2,Math.floor(s*tr.pts.length));
         ctx.save();
-        ctx.globalAlpha=Math.max(0,1-burn*1.6);
+        ctx.globalAlpha= burn>0 ? Math.max(0,1-burn*1.25) : 1;
         ctx.lineWidth=2.4; ctx.lineCap="round"; ctx.setLineDash([13,9]);
         ctx.strokeStyle= burn>0 ? `rgb(255,${Math.round(60+150*Math.min(1,burn*3))},${Math.round(40+60*Math.min(1,burn*3))})` : "#d0213a";
         ctx.shadowColor= burn>0 ? "rgba(255,160,60,.95)" : "rgba(255,59,78,.85)"; ctx.shadowBlur= burn>0?16:9;
@@ -558,19 +553,19 @@ function veil(){
     }
     function frame(now){
       if(finished) return;
-      if(start===null) start=now;
+      if(start===null){ start=now; cv.style.background="transparent"; }
       const t=now-start;
       ctx.clearRect(0,0,W,H);
       const burn=Math.max(0,Math.min(1,(t-IGNITE)/BURN));
       if(burn<=0){ ctx.fillStyle="#170d09"; ctx.fillRect(0,0,W,H); }
-      else drawVeil(burn*1.12-.04);
+      else { const e=burn<.5?2*burn*burn:1-2*(1-burn)**2; drawVeil(e*1.2-.06); }
       drawThreads(t,burn);
       for(let i=sparks.length-1;i>=0;i--){ const p=sparks[i]; p.x+=p.vx; p.y+=p.vy; p.vy+=.02; p.life-=.02;
         if(p.life<=0){ sparks.splice(i,1); continue; }
         ctx.fillStyle=`rgba(255,${Math.round(150+100*p.life)},80,${p.life})`; ctx.fillRect(p.x,p.y,2,2); }
       if(sparks.length>400) sparks.splice(0,sparks.length-400);
       if(burn<1){ ctx.font="500 13px 'Alegreya Sans',system-ui,sans-serif"; ctx.textAlign="center"; ctx.fillStyle=`rgba(205,181,146,${.55*(1-burn)})`;
-        ctx.fillText("toque para pular",W/2,H-24-(parseFloat(getComputedStyle(root).paddingBottom)||0)); }
+        ctx.fillText("toque para pular",W/2,H-24-padB); }
       if(t>=END+250&&sparks.length===0) return finish();
       if(t>=END+1200) return finish();
       requestAnimationFrame(frame);
@@ -578,7 +573,7 @@ function veil(){
     requestAnimationFrame(frame);
   });
 }
-veil().then(headerIntro);
+veil().then(()=>{ const f=document.querySelector(".fire"); f.classList.add("flare"); setTimeout(()=>f.classList.remove("flare"),1600); });
 
 /* brasas, só na faixa de cima */
 (function(){
@@ -602,7 +597,7 @@ veil().then(headerIntro);
 })();
 </script>
 <script>
-/* versão 20261210-012505 */
+/* versão 20261210-013030 */
 if ("serviceWorker" in navigator) {
   addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 }
