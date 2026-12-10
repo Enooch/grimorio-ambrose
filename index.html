@@ -270,7 +270,7 @@ const SPELLS = [
 const POWERS = [
   {id:"centelha-divina", nome:"Centelha Divina", sub:"Canalizar Divindade", res:"cd", tempo:"Ação", alc:"9 metros",
    fx:"Você ergue o Símbolo Sagrado diante de outra criatura que consiga ver no alcance. Role 1d8 + 4. Escolha: a criatura recupera esse total em Pontos de Vida, ou faz uma salvaguarda de Constituição (CD 15) e sofre o total como dano Necrótico ou Radiante se falhar, ou metade se passar.",
-   up:"2d8 no nível 7, 3d8 no 13 e 4d8 no 18.", rolls:[{n:1,d:8,k:4,lab:"cura ou dano"}]},
+   up:"2d8 no nível 7, 3d8 no 13 e 4d8 no 18.", rolls:[{n:1,d:8,k:4,lab:"Necrótico ou Radiante"},{n:1,d:8,k:4,lab:"PV de cura"}]},
   {id:"brilho-do-amanhecer", nome:"Brilho do Amanhecer", sub:"Canalizar Divindade, Domínio da Luz", dom:true, res:"cd", tempo:"Ação", alc:"Emanação de 9 metros",
    fx:"Toda Escuridão mágica na área se desfaz. Cada criatura à sua escolha na área faz uma salvaguarda de Constituição (CD 15), sofrendo 2d10 + 4 de dano Radiante se falhar ou metade se passar.",
    rolls:[{n:2,d:10,k:4,lab:"Radiante"}]},
@@ -292,7 +292,7 @@ const POWERS = [
 
 const PASSIVES = [
   ["Classe de Armadura 17", "Camisão de malha 13 + Destreza 1, escudo +2 e Cajado de Vidro +1 enquanto você o segura."],
-  ["Anel mágico", "+1 nas jogadas de ataque mágico, na CD e no dano das suas magias. Já incluído: CD 15, ataque +7, e o +1 de dano entra sozinho nas rolagens."],
+  ["Anel mágico", "+1 nas jogadas de ataque mágico, na CD e no dano das suas magias e do Canalizar Divindade. Já incluído: CD 15, ataque +7, e o +1 de dano entra sozinho nas rolagens."],
   ["Conjurador Bélico", "Vantagem em salvaguardas de Constituição para manter a Concentração. Quando uma criatura provoca seu Ataque de Oportunidade, você pode usar a Reação para conjurar nela uma magia de uma ação que tenha só ela como alvo. Faz os gestos das magias com as mãos ocupadas."],
   ["Taumaturgo", "+4 em testes de Inteligência (Arcanismo ou Religião)."],
   ["Legado celestial", "Resistência a dano Necrótico e Radiante. Visão no Escuro de 18 metros."]
@@ -377,7 +377,7 @@ function revBonus(r){
 function revNote(r,add){
   if(!add) return "";
   const t=FORMS[state.reveal.form].tipo;
-  return `. Inclui +2 ${t} da Revelação${r.lab==="cura ou dano"?" (se for cura, tire os 2)":""}.`;
+  return `. Inclui +2 ${t} da Revelação.`;
 }
 document.getElementById("short").onclick=()=>{ const i=state.cd.indexOf(false); if(i>=0) state.cd[i]=true; save(); refresh(); toast("Descanso curto","Canalizar +1",""); };
 document.getElementById("long").onclick=()=>{ POOLS.forEach(p=>{ if(p.rest!=="none") state[p.id]=Array(p.max).fill(true); }); state.conc=null; state.reveal=null; save(); refresh(); toast("Descanso longo","Recursos de volta","O kit não volta."); };
@@ -385,7 +385,7 @@ document.getElementById("long").onclick=()=>{ POOLS.forEach(p=>{ if(p.rest!=="no
 /* dados */
 const d=n=>1+Math.floor(Math.random()*n);
 const RING=1;
-const ringOf=(s,r)=> s.nv!==undefined&&isDmg(r) ? RING : 0;
+const ringOf=(s,r)=> (s.nv!==undefined||/^Canalizar/.test(s.sub||""))&&isDmg(r) ? RING : 0;
 function roll(r,extra,add=0,ring=0){
   if(r.rays){ const n=r.rays+extra, parts=[]; for(let i=0;i<n;i++) parts.push(d(6)+d(6)+ring+(i===0?add:0));
     return {big:parts.join(", "), small:`${n} raios de 2d6${ring?" + "+ring:""} Ígneo (o +${ring} é do anel). Some só os que acertarem.${add?" O primeiro já tem os +2; se ele errar, some os +2 no próximo que acertar.":""}`}; }
@@ -597,7 +597,7 @@ veil().then(()=>{ const f=document.querySelector(".fire"); f.classList.add("flar
 })();
 </script>
 <script>
-/* versão 20261210-013030 */
+/* versão 20261210-013520 */
 if ("serviceWorker" in navigator) {
   addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 }
