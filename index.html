@@ -62,8 +62,23 @@ button{font:inherit;color:inherit}
 .pool .lab em{font-style:normal;color:#8f765a;font-variant-numeric:tabular-nums}
 .threads{display:flex;flex-wrap:wrap;gap:3px;margin-top:4px}
 .st{width:22px;height:18px;border:0;background:none;padding:0;cursor:pointer;position:relative}
-.st::before{content:"";position:absolute;left:2px;right:2px;top:50%;height:3px;margin-top:-1.5px;border-radius:3px;background:var(--glow);box-shadow:0 0 6px var(--glow),0 0 14px rgba(255,59,78,.6)}
-.st.spent::before{background:none;box-shadow:none;border-top:1.5px dashed #5a4030;height:0}
+.st::before{content:"";position:absolute;left:2px;right:2px;top:50%;border-top:1.5px dashed #5a4030}
+.st:not(.spent)::before{opacity:0}
+.st i{position:absolute;top:50%;height:3px;margin-top:-1.5px;width:calc(50% - 2px);background:var(--glow);box-shadow:0 0 6px var(--glow),0 0 14px rgba(255,59,78,.6)}
+.st i.l{left:2px;border-radius:3px 0 0 3px;transform-origin:left center}
+.st i.r{right:2px;border-radius:0 3px 3px 0;transform-origin:right center}
+.st.spent i{opacity:0}
+.st.snap i.l{animation:snap-l .75s cubic-bezier(.3,.6,.4,1) forwards}
+.st.snap i.r{animation:snap-r .75s cubic-bezier(.3,.6,.4,1) forwards}
+.st.snap::before{animation:fade-in .5s .35s both}
+.st.snap::after{content:"";position:absolute;left:50%;top:50%;width:5px;height:5px;margin:-2.5px;border-radius:50%;background:#fff3cc;box-shadow:0 0 8px 3px var(--ember);animation:spark .5s ease-out forwards}
+.st.sew i{animation:sew-in .45s calc(var(--d,0) * 35ms) ease-out both}
+@keyframes snap-l{0%{opacity:1}20%{opacity:1;background:#fff3cc;box-shadow:0 0 10px var(--flame),0 0 22px var(--ember)}100%{opacity:0;transform:translateY(5px) rotate(38deg) scaleX(.55);background:var(--ember)}}
+@keyframes snap-r{0%{opacity:1}20%{opacity:1;background:#fff3cc;box-shadow:0 0 10px var(--flame),0 0 22px var(--ember)}100%{opacity:0;transform:translateY(5px) rotate(-38deg) scaleX(.55);background:var(--ember)}}
+@keyframes spark{from{transform:scale(.6)}to{transform:scale(2.6);opacity:0}}
+@keyframes fade-in{from{opacity:0}}
+@keyframes sew-in{from{transform:scaleX(0);box-shadow:none}}
+@media (prefers-reduced-motion:reduce){.st.snap i,.st.sew i,.st.snap::before,.st.snap::after{animation:none!important}.st.snap::after{display:none}}
 .rests{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px;align-items:center}
 .ghost{font-family:var(--f-sans);font-size:.9rem;background:transparent;border:1px solid #6a4a35;color:#e6d2b0;border-radius:3px;padding:5px 12px;cursor:pointer}
 .ghost:hover{border-color:var(--ember);color:var(--flame)}
@@ -79,6 +94,10 @@ button{font:inherit;color:inherit}
 .find{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin-bottom:8px}
 .find input{flex:1 1 220px;min-width:0;font-family:var(--f-sans);font-size:1rem;background:rgba(255,255,255,.4);border:1px solid var(--rule);border-radius:3px;padding:8px 12px;color:var(--ink)}
 .find input::placeholder{color:var(--ink-faint)}
+.filt{display:flex;flex-wrap:wrap;gap:6px;margin:2px 0 12px}
+.filt button{font-family:var(--f-sans);font-size:.92rem;border:1px solid var(--rule);background:transparent;color:var(--ink-soft);border-radius:999px;padding:4px 13px;cursor:pointer}
+.filt button:hover{border-color:var(--thread);color:var(--thread)}
+.filt button[aria-pressed="true"]{background:var(--thread);border-color:var(--thread);color:#fff4e6}
 .legend{font-family:var(--f-sans);font-size:.85rem;color:var(--ink-soft);display:flex;align-items:center;gap:6px}
 .legend i{width:11px;height:11px;border-radius:50%;background:var(--ember);display:inline-block}
 
@@ -108,9 +127,10 @@ summary .meta .c{color:var(--thread);font-weight:700;margin-left:8px}
 .card p{margin:0 0 .5em}
 .card p b{font-weight:700;font-style:italic}
 .act{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-.roll{font-family:var(--f-sans);font-weight:700;font-size:.92rem;border:0;border-radius:3px;padding:5px 12px;cursor:pointer;background:var(--thread);color:#fff4e6;font-variant-numeric:tabular-nums}
-.roll span{font-weight:400;opacity:.9;margin-left:4px}
-.roll:hover{background:var(--rubric)}
+.dice{font-family:var(--f-sans);font-weight:700;font-size:.95rem;border-radius:3px;padding:5px 12px;background:var(--thread);color:#fff4e6;font-variant-numeric:tabular-nums}
+.dice span{font-weight:400;opacity:.9;margin-left:5px}
+.dice .rv{font-weight:700;opacity:1;color:#ffe08a;margin-left:6px}
+.dnote{flex-basis:100%;font-family:var(--f-sans);font-size:.85rem;color:var(--ink-soft);margin:0}
 .btn{font-family:var(--f-sans);font-size:.92rem;border:1px solid var(--rubric);background:transparent;color:var(--rubric);border-radius:3px;padding:4px 12px;cursor:pointer}
 .btn:hover:not(:disabled){background:var(--rubric);color:var(--paper)}
 .btn:disabled{opacity:.35;cursor:not-allowed}
@@ -195,6 +215,12 @@ summary .meta .c{color:var(--thread);font-weight:700;margin-left:8px}
   <div class="find">
     <input id="q" type="search" placeholder="Procurar magia ou efeito" aria-label="Procurar magia ou efeito">
     <span class="legend"><i></i>Domínio da Luz, sempre preparada</span>
+  </div>
+  <div class="filt" id="filt" role="group" aria-label="Filtrar por tempo de uso">
+    <button type="button" data-t="" aria-pressed="true">Todas</button>
+    <button type="button" data-t="Ação" aria-pressed="false">Ação</button>
+    <button type="button" data-t="Ação Bônus" aria-pressed="false">Ação Bônus</button>
+    <button type="button" data-t="Reação" aria-pressed="false">Reação</button>
   </div>
   <div class="strand" id="strand"></div>
   <p class="empty" id="empty" hidden>Nada encontrado. Procure pelo nome ou por um efeito, como Cego ou Radiante.</p>
@@ -292,7 +318,7 @@ const POWERS = [
 
 const PASSIVES = [
   ["Classe de Armadura 17", "Camisão de malha 13 + Destreza 1, escudo +2 e Cajado de Vidro +1 enquanto você o segura."],
-  ["Anel mágico", "+1 nas jogadas de ataque mágico, na CD, no dano e na cura das suas magias e do Canalizar Divindade. Já incluído: CD 15, ataque +7, e o +1 de dano e de cura entra sozinho nas rolagens."],
+  ["Anel mágico", "+1 nas jogadas de ataque mágico, na CD, no dano e na cura das suas magias e do Canalizar Divindade. Já incluído: CD 15, ataque +7, e o +1 de dano e de cura já está somado nas fórmulas."],
   ["Conjurador Bélico", "Vantagem em salvaguardas de Constituição para manter a Concentração. Quando uma criatura provoca seu Ataque de Oportunidade, você pode usar a Reação para conjurar nela uma magia de uma ação que tenha só ela como alvo. Faz os gestos das magias com as mãos ocupadas."],
   ["Taumaturgo", "+4 em testes de Inteligência (Arcanismo ou Religião)."],
   ["Legado celestial", "Resistência a dano Necrótico e Radiante. Visão no Escuro de 18 metros."]
@@ -321,22 +347,28 @@ const left=id=>state[id].filter(Boolean).length;
 function spend(id){ const i=state[id].lastIndexOf(true); if(i<0) return false; state[id][i]=false; return true; }
 
 /* recursos */
+let prevPools=null;
 function renderPools(){
   const box=document.getElementById("pools"); box.innerHTML="";
-  let idx=0;
+  let idx=0, sewn=0;
   POOLS.forEach(p=>{
     const g=document.createElement("div"); g.className="pool";
     g.innerHTML=`<div class="lab"><span>${p.label}</span><em>${left(p.id)} de ${p.max}</em></div>`;
     const t=document.createElement("div"); t.className="threads";
     state[p.id].forEach((on,i)=>{
       const b=document.createElement("button"); b.type="button"; b.className="st"+(on?"":" spent");
+      b.innerHTML='<i class="l"></i><i class="r"></i>';
       b.style.setProperty("--i", idx++);
+      const was=prevPools&&prevPools[p.id][i];
+      if(prevPools&&was&&!on) b.classList.add("snap");
+      if(prevPools&&was===false&&on){ b.classList.add("sew"); b.style.setProperty("--d", sewn++); }
       b.setAttribute("aria-label",`${p.label}, ${i+1}, ${on?"disponível":"gasto"}`);
       b.onclick=()=>{ state[p.id][i]=!state[p.id][i]; save(); refresh(); };
       t.appendChild(b);
     });
     g.appendChild(t); box.appendChild(g);
   });
+  prevPools=Object.fromEntries(POOLS.map(p=>[p.id,[...state[p.id]]]));
   const c=document.getElementById("conc"); c.innerHTML="";
   if(state.conc){
     c.className="conc";
@@ -353,13 +385,14 @@ function renderRev(){
   const F=FORMS[state.reveal.form];
   fire.dataset.rev=state.reveal.form;
   box.className="revbar";
-  box.innerHTML=`<span>Revelação Celestial: <b>${F.nome}</b>, turno ${state.reveal.turn} de 10. ${F.txt} Dano extra: ${state.reveal.used?"já usado neste turno.":`+2 ${F.tipo} disponível.`}</span>
-    <span class="btns"><button class="ghost" type="button" data-a="next">Próximo turno</button><button class="ghost" type="button" data-a="end">Encerrar</button></span>`;
+  box.innerHTML=`<span>Revelação Celestial: <b>${F.nome}</b>, turno ${state.reveal.turn} de 10. ${F.txt} Dano extra: ${state.reveal.used?"já usado neste turno.":`+2 ${F.tipo} no primeiro dano deste turno.`}</span>
+    <span class="btns">${state.reveal.used?"":'<button class="ghost" type="button" data-a="used">Usei o +2</button>'}<button class="ghost" type="button" data-a="next">Próximo turno</button><button class="ghost" type="button" data-a="end">Encerrar</button></span>`;
   box.querySelector('[data-a="next"]').onclick=()=>{
     state.reveal.turn++; state.reveal.used=false;
     if(state.reveal.turn>10){ state.reveal=null; toast("Revelação Celestial","Terminou","O minuto acabou."); }
     save(); refresh();
   };
+  const u=box.querySelector('[data-a="used"]'); if(u) u.onclick=()=>{ state.reveal.used=true; save(); refresh(); };
   box.querySelector('[data-a="end"]').onclick=()=>{ state.reveal=null; save(); refresh(); };
 }
 function startRev(key){
@@ -367,34 +400,20 @@ function startRev(key){
   const f=document.querySelector(".fire"); f.classList.remove("flare"); void f.offsetWidth; f.classList.add("flare");
   setTimeout(()=>f.classList.remove("flare"),1600);
   const F=FORMS[key];
-  toast("Revelação Celestial",F.nome,`1 minuto. +2 de dano ${F.tipo} uma vez por turno, somado sozinho nas rolagens de dano.`);
+  toast("Revelação Celestial",F.nome,`1 minuto. +2 de dano ${F.tipo} no primeiro dano de cada turno. Aparece nas fórmulas até você marcar que usou.`);
 }
 const isDmg=r=>!/PV|redução|bênção/.test(r.lab);
-function revBonus(r){
-  if(!state.reveal||state.reveal.used||!isDmg(r)) return 0;
-  state.reveal.used=true; save(); return 2;
-}
-function revNote(r,add){
-  if(!add) return "";
-  const t=FORMS[state.reveal.form].tipo;
-  return `. Inclui +2 ${t} da Revelação.`;
-}
+const revOn=r=> !!state.reveal && !state.reveal.used && isDmg(r);
 document.getElementById("short").onclick=()=>{ const i=state.cd.indexOf(false); if(i>=0) state.cd[i]=true; save(); refresh(); toast("Descanso curto","Canalizar +1",""); };
 document.getElementById("long").onclick=()=>{ POOLS.forEach(p=>{ if(p.rest!=="none") state[p.id]=Array(p.max).fill(true); }); state.conc=null; state.reveal=null; save(); refresh(); toast("Descanso longo","Recursos de volta","O kit não volta."); };
 
-/* dados */
-const d=n=>1+Math.floor(Math.random()*n);
+/* fórmulas para os dados físicos */
 const RING=1;
 const ringOf=(s,r)=> (s.nv!==undefined||/^Canalizar/.test(s.sub||""))&&(isDmg(r)||/PV/.test(r.lab)) ? RING : 0;
-function roll(r,extra,add=0,ring=0){
-  if(r.rays){ const n=r.rays+extra, parts=[]; for(let i=0;i<n;i++) parts.push(d(6)+d(6)+ring+(i===0?add:0));
-    return {big:parts.join(", "), small:`${n} raios de 2d6${ring?" + "+ring:""} Ígneo (o +${ring} é do anel). Some só os que acertarem.${add?" O primeiro já tem os +2; se ele errar, some os +2 no próximo que acertar.":""}`}; }
-  const n=r.n+(r.per||0)*extra, dice=[], re=[];
-  for(let i=0;i<n;i++){ let v=d(r.d); if(r.heal&&v===1){ const w=d(r.d); re.push(w); v=w; } dice.push(v); }
-  const total=dice.reduce((a,b)=>a+b,0)+r.k+ring+add;
-  let small=`${n}d${r.d}${r.k?" + "+r.k:""}${ring?" + "+ring+" do anel":""}: ${dice.join(", ")}${r.k?" + "+r.k:""}${ring?" + "+ring:""}`;
-  if(re.length) small+=". 1 rolado de novo pelo Curandeiro.";
-  return {big:`${total} ${r.lab}`, small};
+function formula(s,r,extra=0){
+  const k=r.k+ringOf(s,r), mod=k?` + ${k}`:"";
+  if(r.rays) return {f:`${r.rays+extra} × ${r.n}d${r.d}${mod}`, lab:r.lab};
+  return {f:`${r.n+(r.per||0)*extra}d${r.d}${mod}`, lab:r.lab};
 }
 
 /* fio de magias */
@@ -423,11 +442,9 @@ function renderActs(){
   [...SPELLS,...POWERS].forEach(s=>{
     const act=s._el.querySelector(".act"); act.innerHTML="";
     (s.rolls||[]).forEach(r=>{
-      const b=document.createElement("button"); b.type="button"; b.className="roll";
-      const ring=ringOf(s,r), k=r.k+ring;
-      b.innerHTML=`Rolar ${r.rays?"3 × ":""}${r.n}d${r.d}${k?"+"+k:""}<span>${r.lab}</span>`;
-      b.onclick=()=>{ const add=revBonus(r); const o=roll(r,0,add,ring); toast(s.nome,o.big,o.small+(r.rays?"":revNote(r,add))); if(add) refresh(); };
-      act.appendChild(b);
+      const o=formula(s,r), c=document.createElement("span"); c.className="dice";
+      c.innerHTML=`${o.f}<span>${o.lab}</span>${revOn(r)?`<span class="rv">+2 ${FORMS[state.reveal.form].tipo}</span>`:""}`;
+      act.appendChild(c);
     });
     const add=(t,ok,fn)=>{ const b=document.createElement("button"); b.type="button"; b.className="btn"; b.textContent=t; b.disabled=!ok; b.onclick=fn; act.appendChild(b); };
     if(s.nv>0){ for(let lv=s.nv; lv<=2; lv++) add(`Gastar espaço de ${lv}º`, left("s"+lv)>0, ()=>{ if(spend("s"+lv)) used(s,lv); }); }
@@ -437,6 +454,7 @@ function renderActs(){
       else Object.entries(FORMS).forEach(([k,F])=>add(F.nome, left("rev")>0, ()=>{ if(spend("rev")) startRev(k); }));
     }
     else if(s.res){ const p=POOLS.find(x=>x.id===s.res); add(`Gastar ${p.label}`, left(s.res)>0, ()=>{ if(spend(s.res)) used(s,0); }); }
+    if((s.rolls||[]).some(r=>r.heal)){ const n=document.createElement("p"); n.className="dnote"; n.textContent="Curandeiro: se cair 1 num dado de cura, role esse dado de novo."; act.appendChild(n); }
     act.hidden=!act.children.length;
   });
 }
@@ -445,15 +463,26 @@ function used(s,lv){
   if(s.conc){ if(state.conc&&state.conc!==s.nome) note=`${state.conc} terminou.`; state.conc=s.nome; }
   save(); refresh();
   const head= lv? `${s.nome}, ${lv}º círculo` : s.nome;
-  if(s.rolls){ const r=s.rolls[0], add=revBonus(r), o=roll(r, lv? lv-s.nv:0, add, ringOf(s,r)); toast(head,o.big,[o.small+(r.rays?"":revNote(r,add)),note].filter(Boolean).join(" ")); if(add) refresh(); }
+  if(s.rolls){
+    const ex=lv? lv-s.nv:0, big=s.rolls.map(r=>{ const o=formula(s,r,ex); return `${o.f} ${o.lab}`; }).join(" ou ");
+    const rv=s.rolls.some(revOn)?`Primeiro dano do turno: some +2 ${FORMS[state.reveal.form].tipo} da Revelação.`:"";
+    toast(head,big,[rv,note].filter(Boolean).join(" "));
+  }
   else toast(head, s.conc?"Concentrando":"Usada", [lv>s.nv&&s.up?s.up:"",note].filter(Boolean).join(" "));
 }
 
 /* busca */
-document.getElementById("q").addEventListener("input",e=>{
-  const q=e.target.value.trim().toLowerCase(); let any=false;
-  GROUPS.forEach(g=>{ let v=0; g.items.forEach(s=>{ const ok=!q||s._el.dataset.text.includes(q); s._el.hidden=!ok; if(ok) v++; }); g.el.hidden=!v; if(v) any=true; });
-  document.getElementById("always").hidden=!!q; document.getElementById("empty").hidden=any;
+let tFilter="";
+function applyFilter(){
+  const q=document.getElementById("q").value.trim().toLowerCase(); let any=false;
+  GROUPS.forEach(g=>{ let v=0; g.items.forEach(s=>{ const ok=(!q||s._el.dataset.text.includes(q))&&(!tFilter||s.tempo===tFilter); s._el.hidden=!ok; if(ok) v++; }); g.el.hidden=!v; if(v) any=true; });
+  document.getElementById("always").hidden=!!(q||tFilter); document.getElementById("empty").hidden=any;
+}
+document.getElementById("q").addEventListener("input",applyFilter);
+document.querySelectorAll("#filt button").forEach(b=>b.onclick=()=>{
+  tFilter=b.dataset.t;
+  document.querySelectorAll("#filt button").forEach(x=>x.setAttribute("aria-pressed",x===b?"true":"false"));
+  applyFilter();
 });
 
 const tw=document.getElementById("toasts");
@@ -597,7 +626,7 @@ veil().then(()=>{ const f=document.querySelector(".fire"); f.classList.add("flar
 })();
 </script>
 <script>
-/* versão 20261210-013710 */
+/* versão 20261210-014908 */
 if ("serviceWorker" in navigator) {
   addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 }
