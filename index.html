@@ -345,7 +345,7 @@ const POWERS = [
 
 const PASSIVES = [
   ["Classe de Armadura 17", "Cota de Malha Parcial 13 + Destreza 1, escudo +2 e Cajado de Vidro +1 enquanto você o segura."],
-  ["Anel mágico", "+1 nas jogadas de ataque mágico, na CD, no dano e na cura das suas magias e do Canalizar Divindade. Já incluído: CD 16, ataque +8, e o +1 de dano e de cura já está somado nas fórmulas."],
+  ["Anel mágico", "+1 nas jogadas de ataque mágico e na CD. No dano e na cura das suas magias e do Canalizar Divindade, +1 para cada dado rolado: 8d6 vira 8d6 + 8. Tudo já está somado na CD 16, no ataque +8 e nas fórmulas."],
   ["Conjurador Bélico", "Vantagem em salvaguardas de Constituição para manter a Concentração. Quando uma criatura provoca seu Ataque de Oportunidade, você pode usar a Reação para conjurar nela uma magia de uma ação que tenha só ela como alvo. Faz os gestos das magias com as mãos ocupadas.", 203],
   ["Taumaturgo", "+4 em testes de Inteligência (Arcanismo ou Religião).", 82],
   ["Legado celestial", "Resistência a dano Necrótico e Radiante. Visão no Escuro de 18 metros.", 186]
@@ -440,12 +440,11 @@ document.getElementById("short").onclick=()=>{ const i=state.cd.indexOf(false); 
 document.getElementById("long").onclick=()=>{ POOLS.forEach(p=>{ if(p.rest!=="none") state[p.id]=Array(p.max).fill(true); }); state.conc=null; state.reveal=null; save(); refresh(); toast("Descanso longo","Recursos de volta","O kit não volta."); };
 
 /* fórmulas para os dados físicos */
-const RING=1;
+const RING=1; /* por dado rolado, confirmado pelo mestre */
 const ringOf=(s,r)=> (s.nv!==undefined||/^Canalizar/.test(s.sub||""))&&(isDmg(r)||/PV/.test(r.lab)) ? RING : 0;
 function formula(s,r,extra=0){
-  const k=r.k+ringOf(s,r), mod=k?` + ${k}`:"";
-  if(r.rays) return {f:`${r.rays+extra} × ${r.n}d${r.d}${mod}`, lab:r.lab};
-  return {f:`${r.n+(r.per||0)*extra}d${r.d}${mod}`, lab:r.lab};
+  const n=r.rays? r.n : r.n+(r.per||0)*extra, k=r.k+ringOf(s,r)*n, mod=k?` + ${k}`:"";
+  return {f:`${r.rays?`${r.rays+extra} × `:""}${n}d${r.d}${mod}`, lab:r.lab};
 }
 
 /* páginas do Livro do Jogador (2024, edição em português) */
@@ -674,7 +673,7 @@ veil().then(()=>{ const f=document.querySelector(".fire"); f.classList.add("flar
 })();
 </script>
 <script>
-/* versão 20261218-235650 */
+/* versão 20261219-000136 */
 if ("serviceWorker" in navigator) {
   addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 }
