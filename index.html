@@ -205,11 +205,11 @@ details.sp.clash summary .meta .c::after{content:" troca a atual";font-weight:40
     <div class="title">
       <div>
         <h1>Ambrose</h1>
-        <p>Clérigo da Luz de nível 4, aasimar, devoto de Ithera</p>
+        <p>Clérigo da Luz de nível 5, aasimar, devoto de Ithera</p>
       </div>
       <div class="nums">
-        <div><b>15</b><span>CD de magia</span></div>
-        <div><b>+7</b><span>Ataque mágico</span></div>
+        <div><b>16</b><span>CD de magia</span></div>
+        <div><b>+8</b><span>Ataque mágico</span></div>
         <div><b>17</b><span>CA</span></div>
       </div>
     </div>
@@ -252,6 +252,7 @@ details.sp.clash summary .meta .c::after{content:" troca a atual";font-weight:40
 const POOLS = [
   {id:"s1", label:"Espaços de 1º", max:4, rest:"long"},
   {id:"s2", label:"Espaços de 2º", max:3, rest:"long"},
+  {id:"s3", label:"Espaços de 3º", max:2, rest:"long"},
   {id:"cd", label:"Canalizar Divindade", max:2, rest:"short"},
   {id:"flare", label:"Labareda Protetora", max:4, rest:"long"},
   {id:"hands", label:"Mãos Curativas", max:1, rest:"long"},
@@ -261,21 +262,21 @@ const POOLS = [
 
 const SPELLS = [
   {id:"chama-sagrada", nome:"Chama Sagrada", nv:0, escola:"Evocação", cls:"Clérigo", tempo:"Ação", alc:"18 metros", comp:"V, S", dur:"Instantânea",
-   fx:"Uma chama radiante desce sobre uma criatura que você consiga ver no alcance. Ela faz uma salvaguarda de Destreza (CD 15) e, se falhar, sofre 1d8 de dano Radiante. Cobertura Parcial e Cobertura de Três Quartos não ajudam nessa salvaguarda.",
-   up:"O dano sobe para 2d8 no nível 5, 3d8 no 11 e 4d8 no 17.", rolls:[{n:1,d:8,k:0,lab:"Radiante"}]},
+   fx:"Uma chama radiante desce sobre uma criatura que você consiga ver no alcance. Ela faz uma salvaguarda de Destreza (CD 16) e, se falhar, sofre 2d8 de dano Radiante. Cobertura Parcial e Cobertura de Três Quartos não ajudam nessa salvaguarda.",
+   up:"O dano sobe para 3d8 no nível 11 e 4d8 no 17.", rolls:[{n:2,d:8,k:0,lab:"Radiante"}]},
   {id:"badalar-funebre", nome:"Badalar Fúnebre", nv:0, escola:"Necromancia", cls:"Clérigo", tempo:"Ação", alc:"18 metros", comp:"V, S", dur:"Instantânea",
-   fx:"Você aponta para uma criatura que consiga ver e um sino fúnebre soa perto dela, audível a até 3 metros. Ela faz uma salvaguarda de Sabedoria (CD 15). Se falhar, sofre 1d8 de dano Necrótico, ou 1d12 se já tiver perdido algum Ponto de Vida.",
-   up:"Um dado a mais nos níveis 5 (2d8 ou 2d12), 11 e 17.", rolls:[{n:1,d:8,k:0,lab:"sem ferimento"},{n:1,d:12,k:0,lab:"já ferido"}]},
-  {id:"acudir-os-moribundos", nome:"Acudir os Moribundos", nv:0, escola:"Necromancia", cls:"Clérigo", tempo:"Ação", alc:"4,5 metros", comp:"V, S", dur:"Instantânea",
+   fx:"Você aponta para uma criatura que consiga ver e um sino fúnebre soa perto dela, audível a até 3 metros. Ela faz uma salvaguarda de Sabedoria (CD 16). Se falhar, sofre 2d8 de dano Necrótico, ou 2d12 se já tiver perdido algum Ponto de Vida.",
+   up:"Um dado a mais nos níveis 11 e 17.", rolls:[{n:2,d:8,k:0,lab:"sem ferimento"},{n:2,d:12,k:0,lab:"já ferido"}]},
+  {id:"acudir-os-moribundos", nome:"Acudir os Moribundos", nv:0, escola:"Necromancia", cls:"Clérigo", tempo:"Ação", alc:"9 metros", comp:"V, S", dur:"Instantânea",
    fx:"Escolha uma criatura no alcance com 0 Pontos de Vida que não esteja morta. Ela fica Estável.",
-   up:"O alcance dobra nos níveis 5 (9 metros), 11 (18 metros) e 17 (36 metros)."},
+   up:"O alcance dobra nos níveis 11 (18 metros) e 17 (36 metros)."},
   {id:"resistencia", nome:"Resistência", nv:0, escola:"Abjuração", cls:"Clérigo", tempo:"Ação", alc:"Toque", comp:"V, S", dur:"Concentração, até 1 minuto", conc:true,
    fx:"Você toca uma criatura voluntária e escolhe um tipo de dano: Ácido, Contundente, Cortante, Elétrico, Gélido, Ígneo, Necrótico, Perfurante, Radiante, Trovejante ou Venenoso. Enquanto a magia durar, quando ela sofrer dano desse tipo, reduz o total em 1d4. Isso só acontece uma vez por turno.",
    rolls:[{n:1,d:4,k:0,lab:"de redução"}]},
   {id:"taumaturgia", nome:"Taumaturgia", nv:0, escola:"Transmutação", cls:"Clérigo", tempo:"Ação", alc:"9 metros", comp:"V", dur:"Até 1 minuto",
    fx:"Você cria uma pequena maravilha no alcance. Escolha um efeito. Usando a magia mais vezes, até três efeitos de 1 minuto ficam ativos ao mesmo tempo.\n<b>Manipular Fogo.</b> Chamas piscam, crescem, diminuem ou mudam de cor por 1 minuto.\n<b>Mão Invisível.</b> Uma porta ou janela destrancada se abre ou se fecha de uma vez.\n<b>Olhos Alterados.</b> Seus olhos mudam de aparência por 1 minuto.\n<b>Som Fantasmagórico.</b> Um som instantâneo surge de um ponto à sua escolha, como trovão, corvo ou sussurros.\n<b>Voz Retumbante.</b> Sua voz fica até três vezes mais alta por 1 minuto, com Vantagem em testes de Carisma (Intimidação).\n<b>Tremores.</b> O chão treme de leve, sem causar dano, por 1 minuto."},
   {id:"luz", nome:"Luz", nv:0, escola:"Evocação", cls:"Aasimar", tempo:"Ação", alc:"Toque", comp:"V, M (um vaga-lume ou musgo fosforescente)", dur:"1 hora",
-   fx:"Você toca um objeto Grande ou menor que ninguém esteja vestindo ou carregando. Ele emite Luz Plena num raio de 6 metros e Penumbra por mais 6 metros, na cor que você quiser. Cobrir o objeto com algo opaco bloqueia a luz. Conjurar a magia de novo encerra a anterior.\nVem do traço Portador da Luz e usa Carisma."},
+   fx:"Você toca um objeto Grande ou menor que ninguém esteja vestindo ou carregando. Ele emite Luz Plena num raio de 6 metros e Meia-luz por mais 6 metros, na cor que você quiser. Cobrir o objeto com algo opaco bloqueia a luz. Conjurar a magia de novo encerra a anterior.\nVem do traço Portador da Luz e usa Carisma."},
 
   {id:"palavra-curativa", nome:"Palavra Curativa", nv:1, escola:"Abjuração", cls:"Clérigo", tempo:"Ação Bônus", alc:"18 metros", comp:"V", dur:"Instantânea",
    fx:"Uma criatura à sua escolha que você consiga ver no alcance recupera 2d4 + 4 Pontos de Vida.",
@@ -284,7 +285,7 @@ const SPELLS = [
    fx:"Uma criatura que você toque recupera 2d8 + 4 Pontos de Vida.",
    up:"A cura aumenta em 2d8 para cada círculo acima do 1º.", rolls:[{n:2,d:8,k:4,lab:"PV",heal:true,per:2}]},
   {id:"raio-guia", nome:"Raio Guia", nv:1, escola:"Evocação", cls:"Clérigo", tempo:"Ação", alc:"36 metros", comp:"V, S", dur:"1 rodada",
-   fx:"Um feixe de luz parte em direção a uma criatura no alcance. Faça um ataque mágico à distância (+7). Se acertar, ela sofre 4d6 de dano Radiante, e a próxima jogada de ataque contra ela antes do fim do seu próximo turno tem Vantagem.",
+   fx:"Um feixe de luz parte em direção a uma criatura no alcance. Faça um ataque mágico à distância (+8). Se acertar, ela sofre 4d6 de dano Radiante, e a próxima jogada de ataque contra ela antes do fim do seu próximo turno tem Vantagem.",
    up:"O dano aumenta em 1d6 para cada círculo acima do 1º.", rolls:[{n:4,d:6,k:0,lab:"Radiante",per:1}]},
   {id:"bencao", nome:"Bênção", nv:1, escola:"Encantamento", cls:"Clérigo", tempo:"Ação", alc:"9 metros", comp:"V, S, M (um Símbolo Sagrado de 5+ PO)", dur:"Concentração, até 1 minuto", conc:true,
    fx:"Até três criaturas no alcance são abençoadas. Enquanto a magia durar, sempre que uma delas fizer uma jogada de ataque ou uma salvaguarda, soma 1d4 ao resultado.",
@@ -292,13 +293,13 @@ const SPELLS = [
   {id:"escudo-da-fe", nome:"Escudo da Fé", nv:1, escola:"Abjuração", cls:"Clérigo", tempo:"Ação Bônus", alc:"18 metros", comp:"V, S, M (um pergaminho de oração)", dur:"Concentração, até 10 minutos", conc:true,
    fx:"Um campo cintilante envolve uma criatura à sua escolha no alcance e dá a ela +2 na Classe de Armadura enquanto a magia durar."},
   {id:"maos-flamejantes", nome:"Mãos Flamejantes", nv:1, dom:true, escola:"Evocação", cls:"Domínio da Luz", tempo:"Ação", alc:"Cone de 4,5 metros", comp:"V, S", dur:"Instantânea",
-   fx:"Um leque de chamas sai das suas mãos. Cada criatura no Cone faz uma salvaguarda de Destreza (CD 15), sofrendo 3d6 de dano Ígneo se falhar ou metade se passar. Objetos inflamáveis na área que ninguém esteja vestindo ou carregando pegam fogo.",
+   fx:"Um leque de chamas sai das suas mãos. Cada criatura no Cone faz uma salvaguarda de Destreza (CD 16), sofrendo 3d6 de dano Ígneo se falhar ou metade se passar. Objetos inflamáveis na área que ninguém esteja vestindo ou carregando pegam fogo.",
    up:"O dano aumenta em 1d6 para cada círculo acima do 1º.", rolls:[{n:3,d:6,k:0,lab:"Ígneo",per:1}]},
   {id:"fogo-das-fadas", nome:"Fogo das Fadas", nv:1, dom:true, escola:"Evocação", cls:"Domínio da Luz", tempo:"Ação", alc:"18 metros", comp:"V", dur:"Concentração, até 1 minuto", conc:true,
-   fx:"Objetos num Cubo de 6 metros no alcance ficam contornados por luz azul, verde ou violeta, à sua escolha. Cada criatura no Cubo faz uma salvaguarda de Destreza (CD 15) e também fica contornada se falhar. Enquanto durar, o que estiver contornado emite Penumbra num raio de 3 metros, não se beneficia da condição Invisível, e jogadas de ataque contra ele têm Vantagem se o atacante puder vê-lo."},
+   fx:"Objetos num Cubo de 6 metros no alcance ficam contornados por luz azul, verde ou violeta, à sua escolha. Cada criatura no Cubo faz uma salvaguarda de Destreza (CD 16) e também fica contornada se falhar. Enquanto durar, o que estiver contornado emite Meia-luz num raio de 3 metros, não se beneficia da condição Invisível, e jogadas de ataque contra ele têm Vantagem se o atacante puder vê-lo."},
 
   {id:"arma-espiritual", nome:"Arma Espiritual", nv:2, escola:"Evocação", cls:"Clérigo", tempo:"Ação Bônus", alc:"18 metros", comp:"V, S", dur:"Concentração, até 1 minuto", conc:true,
-   fx:"Você cria uma força espectral flutuante com a forma de uma arma à sua escolha, num espaço no alcance. Ao criá-la, faça um ataque mágico corpo a corpo (+7) contra uma criatura a até 1,5 metro dela. Se acertar, causa 1d8 + 4 de dano de Energia.\nNos turnos seguintes, como Ação Bônus, você pode mover a arma até 6 metros e repetir o ataque contra uma criatura a até 1,5 metro dela.",
+   fx:"Você cria uma força espectral flutuante com a forma de uma arma à sua escolha, num espaço no alcance. Ao criá-la, faça um ataque mágico corpo a corpo (+8) contra uma criatura a até 1,5 metro dela. Se acertar, causa 1d8 + 4 de dano de Energia.\nNos turnos seguintes, como Ação Bônus, você pode mover a arma até 6 metros e repetir o ataque contra uma criatura a até 1,5 metro dela.",
    up:"O dano aumenta em 1d8 para cada círculo acima do 2º.", rolls:[{n:1,d:8,k:4,lab:"Energia",per:1}]},
   {id:"restauracao-menor", nome:"Restauração Menor", nv:2, escola:"Abjuração", cls:"Clérigo", tempo:"Ação Bônus", alc:"Toque", comp:"V, S", dur:"Instantânea",
    fx:"Você toca uma criatura e encerra nela uma destas condições: Cego, Envenenado, Paralisado ou Surdo."},
@@ -306,38 +307,45 @@ const SPELLS = [
    fx:"Escolha até três criaturas no alcance. O máximo e o atual de Pontos de Vida de cada uma aumentam em 5 enquanto a magia durar.",
    up:"Mais 5 Pontos de Vida para cada círculo acima do 2º."},
   {id:"raio-ardente", nome:"Raio Ardente", nv:2, dom:true, escola:"Evocação", cls:"Domínio da Luz", tempo:"Ação", alc:"36 metros", comp:"V, S", dur:"Instantânea",
-   fx:"Você dispara três raios de fogo, num só alvo ou em vários dentro do alcance. Faça um ataque mágico à distância (+7) para cada raio. Cada acerto causa 2d6 de dano Ígneo.",
+   fx:"Você dispara três raios de fogo, num só alvo ou em vários dentro do alcance. Faça um ataque mágico à distância (+8) para cada raio. Cada acerto causa 2d6 de dano Ígneo.",
    up:"Um raio a mais para cada círculo acima do 2º.", rolls:[{n:2,d:6,k:0,lab:"Ígneo por raio",rays:3}]},
   {id:"ver-o-invisivel", nome:"Ver o Invisível", nv:2, dom:true, escola:"Adivinhação", cls:"Domínio da Luz", tempo:"Ação", alc:"Pessoal", comp:"V, S, M (uma pitada de talco)", dur:"1 hora",
-   fx:"Enquanto a magia durar, você vê criaturas e objetos com a condição Invisível como se fossem visíveis, e enxerga o Plano Etéreo. O que está lá aparece translúcido."}
+   fx:"Enquanto a magia durar, você vê criaturas e objetos com a condição Invisível como se fossem visíveis, e enxerga o Plano Etéreo. O que está lá aparece translúcido."},
+
+  {id:"bola-de-fogo", nome:"Bola de Fogo", nv:3, dom:true, escola:"Evocação", cls:"Domínio da Luz", tempo:"Ação", alc:"45 metros", comp:"V, S, M (guano de morcego e enxofre)", dur:"Instantânea",
+   fx:"Um risco brilhante parte de você até um ponto no alcance e explode em chamas. Cada criatura numa Esfera de 6 metros de raio centrada ali faz uma salvaguarda de Destreza (CD 16), sofrendo 8d6 de dano Ígneo se falhar ou metade se passar. A explosão também pega seus aliados. Objetos inflamáveis na área que ninguém esteja vestindo ou carregando pegam fogo.",
+   up:"O dano aumenta em 1d6 para cada círculo acima do 3º.", rolls:[{n:8,d:6,k:0,lab:"Ígneo",per:1}]},
+  {id:"luz-do-dia", nome:"Luz do Dia", nv:3, dom:true, escola:"Evocação", cls:"Domínio da Luz", tempo:"Ação", alc:"18 metros", comp:"V, S", dur:"1 hora",
+   fx:"A luz do sol se espalha de um ponto no alcance: Luz Plena numa Esfera de 18 metros de raio e Meia-luz por mais 18 metros.\nVocê também pode conjurar num objeto que ninguém esteja vestindo ou carregando. A luz passa a sair dele e o acompanha, e cobrir o objeto com algo opaco a bloqueia.\nSe a área tocar uma Escuridão criada por magia de 3º círculo ou menor, essa magia é dissipada."}
 ];
 
 const POWERS = [
   {id:"centelha-divina", nome:"Centelha Divina", sub:"Canalizar Divindade", res:"cd", tempo:"Ação", alc:"9 metros",
-   fx:"Você ergue o Símbolo Sagrado diante de outra criatura que consiga ver no alcance. Role 1d8 + 4. Escolha: a criatura recupera esse total em Pontos de Vida, ou faz uma salvaguarda de Constituição (CD 15) e sofre o total como dano Necrótico ou Radiante se falhar, ou metade se passar.",
+   fx:"Você ergue o Símbolo Sagrado diante de outra criatura que consiga ver no alcance. Role 1d8 + 4. Escolha: a criatura recupera esse total em Pontos de Vida, ou faz uma salvaguarda de Constituição (CD 16) e sofre o total como dano Necrótico ou Radiante se falhar, ou metade se passar.",
    up:"2d8 no nível 7, 3d8 no 13 e 4d8 no 18.", rolls:[{n:1,d:8,k:4,lab:"Necrótico ou Radiante"},{n:1,d:8,k:4,lab:"PV de cura"}]},
   {id:"brilho-do-amanhecer", nome:"Brilho do Amanhecer", sub:"Canalizar Divindade, Domínio da Luz", dom:true, res:"cd", tempo:"Ação", alc:"Emanação de 9 metros",
-   fx:"Toda Escuridão mágica na área se desfaz. Cada criatura à sua escolha na área faz uma salvaguarda de Constituição (CD 15), sofrendo 2d10 + 4 de dano Radiante se falhar ou metade se passar.",
-   rolls:[{n:2,d:10,k:4,lab:"Radiante"}]},
+   fx:"Toda Escuridão mágica na área se desfaz. Cada criatura à sua escolha na área faz uma salvaguarda de Constituição (CD 16), sofrendo 2d10 + 5 de dano Radiante se falhar ou metade se passar.",
+   rolls:[{n:2,d:10,k:5,lab:"Radiante"}]},
   {id:"expulsar-mortos-vivos", nome:"Expulsar Mortos-Vivos", sub:"Canalizar Divindade", res:"cd", tempo:"Ação", alc:"9 metros",
-   fx:"Cada Morto-Vivo à sua escolha no alcance faz uma salvaguarda de Sabedoria (CD 15). Se falhar, fica Amedrontado e Incapacitado por 1 minuto e usa seus turnos para se afastar de você o máximo que puder. O efeito acaba nele se sofrer dano, se você ficar Incapacitado ou se morrer."},
+   fx:"Cada Morto-Vivo à sua escolha no alcance faz uma salvaguarda de Sabedoria (CD 16). Se falhar, fica Amedrontado e Incapacitado por 1 minuto e usa seus turnos para se afastar de você o máximo que puder. O efeito acaba nele se sofrer dano, se você ficar Incapacitado ou se morrer.\n<b>Fulminar Mortos-Vivos.</b> Role 4d8 uma vez. Cada Morto-Vivo que falhar também sofre esse total de dano Radiante, e esse dano não encerra o efeito.",
+   rolls:[{n:4,d:8,k:0,lab:"Radiante em quem falhar"}]},
   {id:"labareda-protetora", nome:"Labareda Protetora", sub:"Domínio da Luz", dom:true, res:"flare", tempo:"Reação", alc:"9 metros",
    fx:"Quando uma criatura que você consiga ver no alcance fizer uma jogada de ataque, um clarão impõe Desvantagem nessa jogada. Quatro usos (seu modificador de Sabedoria), que voltam no Descanso Longo."},
   {id:"escudo-arcano", nome:"Escudo Arcano", sub:"Cajado de Vidro", tempo:"Reação", alc:"Pessoal",
    fx:"Quando for alvo de um ataque, você ganha +5 na Classe de Armadura contra esse ataque (CA 22). Mísseis Mágicos são bloqueados por completo."},
   {id:"maos-curativas", nome:"Mãos Curativas", sub:"Traço de aasimar", res:"hands", tempo:"Ação", alc:"Toque",
-   fx:"Você toca uma criatura e rola 2d4 (um d4 por ponto de Bônus de Proficiência). Ela recupera o total em Pontos de Vida. Uma vez por Descanso Longo.",
-   rolls:[{n:2,d:4,k:0,lab:"PV"}]},
+   fx:"Você toca uma criatura e rola 3d4 (um d4 por ponto de Bônus de Proficiência). Ela recupera o total em Pontos de Vida. Uma vez por Descanso Longo.",
+   rolls:[{n:3,d:4,k:0,lab:"PV"}]},
   {id:"revelacao-celestial", nome:"Revelação Celestial", sub:"Traço de aasimar", res:"rev", tempo:"Ação Bônus", alc:"Pessoal, 1 minuto",
-   fx:"Você se transforma por 1 minuto. Uma vez em cada um dos seus turnos, ao causar dano com ataque ou magia, causa 2 de dano extra (Radiante, ou Necrótico na Mortalha). Escolha a forma:\n<b>Asas Celestiais.</b> Deslocamento de Voo igual ao seu deslocamento.\n<b>Radiância Interior.</b> Luz Plena em 3 metros e Penumbra por mais 3. No fim de cada turno seu, cada criatura a até 3 metros sofre 2 de dano Radiante.\n<b>Mortalha Necrótica.</b> Cada criatura que não seja sua aliada a até 3 metros faz uma salvaguarda de Carisma (CD 9) ou fica Amedrontada até o fim do seu próximo turno.\nUma vez por Descanso Longo."},
+   fx:"Você se transforma por 1 minuto. Uma vez em cada um dos seus turnos, ao causar dano com ataque ou magia, causa 3 de dano extra a um alvo (Radiante, ou Necrótico no Manto). Escolha a forma:\n<b>Asas Celestiais.</b> Deslocamento de Voo igual ao seu deslocamento.\n<b>Transfiguração Radiante.</b> Luz Plena em 3 metros e Meia-luz por mais 3. No fim de cada turno seu, cada criatura a até 3 metros sofre 3 de dano Radiante.\n<b>Manto Necrótico.</b> Cada criatura que não seja sua aliada a até 3 metros faz uma salvaguarda de Carisma (CD 10) ou fica Amedrontada até o fim do seu próximo turno.\nUma vez por Descanso Longo."},
   {id:"medico-de-combate", nome:"Médico de Combate", sub:"Talento Curandeiro", res:"kit", tempo:"Ação", alc:"1,5 metro",
-   fx:"Gaste um uso do Kit de Curandeiro. A criatura pode gastar um Dado de Ponto de Vida: você rola esse dado e ela recupera o resultado + 2.\nSempre que você rolar dados de cura de uma magia ou deste talento e tirar 1, role de novo e fique com o novo resultado.",
-   rolls:[{n:1,d:8,k:2,lab:"PV com d8",heal:true}]}
+   fx:"Gaste um uso do Kit de Curandeiro. A criatura pode gastar um Dado de Ponto de Vida: você rola esse dado e ela recupera o resultado + 3.\nSempre que você rolar dados de cura de uma magia ou deste talento e tirar 1, role de novo e fique com o novo resultado.",
+   rolls:[{n:1,d:8,k:3,lab:"PV com d8",heal:true}]}
 ];
 
 const PASSIVES = [
-  ["Classe de Armadura 17", "Camisão de malha 13 + Destreza 1, escudo +2 e Cajado de Vidro +1 enquanto você o segura."],
-  ["Anel mágico", "+1 nas jogadas de ataque mágico, na CD, no dano e na cura das suas magias e do Canalizar Divindade. Já incluído: CD 15, ataque +7, e o +1 de dano e de cura já está somado nas fórmulas."],
+  ["Classe de Armadura 17", "Cota de Malha Parcial 13 + Destreza 1, escudo +2 e Cajado de Vidro +1 enquanto você o segura."],
+  ["Anel mágico", "+1 nas jogadas de ataque mágico, na CD, no dano e na cura das suas magias e do Canalizar Divindade. Já incluído: CD 16, ataque +8, e o +1 de dano e de cura já está somado nas fórmulas."],
   ["Conjurador Bélico", "Vantagem em salvaguardas de Constituição para manter a Concentração. Quando uma criatura provoca seu Ataque de Oportunidade, você pode usar a Reação para conjurar nela uma magia de uma ação que tenha só ela como alvo. Faz os gestos das magias com as mãos ocupadas.", 203],
   ["Taumaturgo", "+4 em testes de Inteligência (Arcanismo ou Religião).", 82],
   ["Legado celestial", "Resistência a dano Necrótico e Radiante. Visão no Escuro de 18 metros.", 186]
@@ -347,13 +355,14 @@ const GROUPS = [
   {title:"Truques", note:"à vontade", items:SPELLS.filter(s=>s.nv===0)},
   {title:"1º círculo", items:SPELLS.filter(s=>s.nv===1)},
   {title:"2º círculo", items:SPELLS.filter(s=>s.nv===2)},
+  {title:"3º círculo", items:SPELLS.filter(s=>s.nv===3)},
   {title:"Poderes", note:"Canalizar volta 1 uso no descanso curto", items:POWERS}
 ];
 
 const FORMS={
   asas:{nome:"Asas Celestiais", tipo:"Radiante", txt:"Voo igual ao seu deslocamento."},
-  radiancia:{nome:"Radiância Interior", tipo:"Radiante", txt:"No fim de cada turno seu, cada criatura a até 3 metros sofre 2 de dano Radiante."},
-  mortalha:{nome:"Mortalha Necrótica", tipo:"Necrótico", txt:"Inimigos a até 3 metros: salvaguarda de Carisma CD 9 ou ficam Amedrontados."}
+  radiancia:{nome:"Transfiguração Radiante", tipo:"Radiante", txt:"No fim de cada turno seu, cada criatura a até 3 metros sofre 3 de dano Radiante."},
+  mortalha:{nome:"Manto Necrótico", tipo:"Necrótico", txt:"Inimigos a até 3 metros: salvaguarda de Carisma CD 10 ou ficam Amedrontados."}
 };
 
 /* estado */
@@ -389,7 +398,7 @@ function renderPools(){
   });
   prevPools=Object.fromEntries(POOLS.map(p=>[p.id,[...state[p.id]]]));
   /* a página envelhece conforme os espaços de magia e o Canalizar acabam */
-  const magic=["s1","s2","cd"], tot=magic.reduce((a,id)=>a+state[id].length,0), gone=magic.reduce((a,id)=>a+state[id].length-left(id),0);
+  const magic=["s1","s2","s3","cd"], tot=magic.reduce((a,id)=>a+state[id].length,0), gone=magic.reduce((a,id)=>a+state[id].length-left(id),0);
   document.body.style.setProperty("--age",(gone/tot).toFixed(3));
   const c=document.getElementById("conc"); c.innerHTML="";
   if(state.conc){
@@ -407,8 +416,8 @@ function renderRev(){
   const F=FORMS[state.reveal.form];
   fire.dataset.rev=state.reveal.form;
   box.className="revbar";
-  box.innerHTML=`<span>Revelação Celestial: <b>${F.nome}</b>, turno ${state.reveal.turn} de 10. ${F.txt} Dano extra: ${state.reveal.used?"já usado neste turno.":`+2 ${F.tipo} no primeiro dano deste turno.`}</span>
-    <span class="btns">${state.reveal.used?"":'<button class="ghost" type="button" data-a="used">Usei o +2</button>'}<button class="ghost" type="button" data-a="next">Próximo turno</button><button class="ghost" type="button" data-a="end">Encerrar</button></span>`;
+  box.innerHTML=`<span>Revelação Celestial: <b>${F.nome}</b>, turno ${state.reveal.turn} de 10. ${F.txt} Dano extra: ${state.reveal.used?"já usado neste turno.":`+3 ${F.tipo} no primeiro dano deste turno.`}</span>
+    <span class="btns">${state.reveal.used?"":'<button class="ghost" type="button" data-a="used">Usei o +3</button>'}<button class="ghost" type="button" data-a="next">Próximo turno</button><button class="ghost" type="button" data-a="end">Encerrar</button></span>`;
   box.querySelector('[data-a="next"]').onclick=()=>{
     state.reveal.turn++; state.reveal.used=false;
     if(state.reveal.turn>10){ state.reveal=null; toast("Revelação Celestial","Terminou","O minuto acabou."); }
@@ -422,10 +431,11 @@ function startRev(key){
   const f=document.querySelector(".fire"); f.classList.remove("flare"); void f.offsetWidth; f.classList.add("flare");
   setTimeout(()=>f.classList.remove("flare"),1600);
   const F=FORMS[key];
-  toast("Revelação Celestial",F.nome,`1 minuto. +2 de dano ${F.tipo} no primeiro dano de cada turno. Aparece nas fórmulas até você marcar que usou.`);
+  toast("Revelação Celestial",F.nome,`1 minuto. +3 de dano ${F.tipo} no primeiro dano de cada turno. Aparece nas fórmulas até você marcar que usou.`);
 }
 const isDmg=r=>!/PV|redução|bênção/.test(r.lab);
-const revOn=r=> !!state.reveal && !state.reveal.used && isDmg(r);
+/* o livro pede ataque ou magia, então o Canalizar Divindade fica de fora */
+const revOn=(s,r)=> !!state.reveal && !state.reveal.used && s.nv!==undefined && isDmg(r);
 document.getElementById("short").onclick=()=>{ const i=state.cd.indexOf(false); if(i>=0) state.cd[i]=true; save(); refresh(); toast("Descanso curto","Canalizar +1",""); };
 document.getElementById("long").onclick=()=>{ POOLS.forEach(p=>{ if(p.rest!=="none") state[p.id]=Array(p.max).fill(true); }); state.conc=null; state.reveal=null; save(); refresh(); toast("Descanso longo","Recursos de volta","O kit não volta."); };
 
@@ -441,7 +451,7 @@ function formula(s,r,extra=0){
 /* páginas do Livro do Jogador (2024, edição em português) */
 const PAGES={"chama-sagrada":253,"badalar-funebre":246,"acudir-os-moribundos":239,"resistencia":327,"taumaturgia":335,"luz":299,
   "palavra-curativa":313,"curar-ferimentos":266,"raio-guia":323,"bencao":248,"escudo-da-fe":278,"maos-flamejantes":303,"fogo-das-fadas":283,
-  "arma-espiritual":243,"restauracao-menor":329,"auxilio":246,"raio-ardente":322,"ver-o-invisivel":341,
+  "arma-espiritual":243,"restauracao-menor":329,"auxilio":246,"raio-ardente":322,"ver-o-invisivel":341,"bola-de-fogo":248,"luz-do-dia":300,
   "centelha-divina":82,"brilho-do-amanhecer":86,"expulsar-mortos-vivos":82,"labareda-protetora":86,
   "maos-curativas":186,"revelacao-celestial":186,"medico-de-combate":201};
 const pageRef=s=> s.id==="escudo-arcano" ? "item da campanha; efeito da magia em LdJ p. 277" : PAGES[s.id] ? `LdJ p. ${PAGES[s.id]}` : "";
@@ -478,11 +488,11 @@ function renderActs(){
     const act=s._el.querySelector(".act"); act.innerHTML="";
     (s.rolls||[]).forEach(r=>{
       const o=formula(s,r), c=document.createElement("span"); c.className=("dice "+dtClass(r.lab)).trim();
-      c.innerHTML=`${o.f}<span>${o.lab}</span>${revOn(r)?`<span class="rv">+2 ${FORMS[state.reveal.form].tipo}</span>`:""}`;
+      c.innerHTML=`${o.f}<span>${o.lab}</span>${revOn(s,r)?`<span class="rv">+3 ${FORMS[state.reveal.form].tipo}</span>`:""}`;
       act.appendChild(c);
     });
     const add=(t,ok,fn)=>{ const b=document.createElement("button"); b.type="button"; b.className="btn"; b.textContent=t; b.disabled=!ok; b.onclick=fn; act.appendChild(b); };
-    if(s.nv>0){ for(let lv=s.nv; lv<=2; lv++) add(`Gastar espaço de ${lv}º`, left("s"+lv)>0, ()=>{ if(spend("s"+lv)) used(s,lv); }); }
+    if(s.nv>0){ for(let lv=s.nv; lv<=3; lv++) add(`Gastar espaço de ${lv}º`, left("s"+lv)>0, ()=>{ if(spend("s"+lv)) used(s,lv); }); }
     else if(s.nv===0&&s.conc) add("Marcar concentração", true, ()=>used(s,0));
     else if(s.id==="revelacao-celestial"){
       if(state.reveal){ const t=document.createElement("span"); t.style.cssText="font-family:var(--f-sans);font-size:.92rem;color:var(--ink-soft)"; t.textContent=`Ativa: ${FORMS[state.reveal.form].nome}, turno ${state.reveal.turn} de 10.`; act.appendChild(t); }
@@ -503,7 +513,7 @@ function used(s,lv){
   const head= lv? `${s.nome}, ${lv}º círculo` : s.nome;
   if(s.rolls){
     const ex=lv? lv-s.nv:0, big=s.rolls.map(r=>{ const o=formula(s,r,ex); return `${o.f} ${o.lab}`; }).join(" ou ");
-    const rv=s.rolls.some(revOn)?`Primeiro dano do turno: some +2 ${FORMS[state.reveal.form].tipo} da Revelação.`:"";
+    const rv=s.rolls.some(r=>revOn(s,r))?`Primeiro dano do turno: some +3 ${FORMS[state.reveal.form].tipo} da Revelação em um alvo.`:"";
     toast(head,big,[rv,note].filter(Boolean).join(" "));
   }
   else toast(head, s.conc?"Concentrando":"Usada", [lv>s.nv&&s.up?s.up:"",note].filter(Boolean).join(" "));
@@ -664,7 +674,7 @@ veil().then(()=>{ const f=document.querySelector(".fire"); f.classList.add("flar
 })();
 </script>
 <script>
-/* versão 20261210-020023 */
+/* versão 20261218-235650 */
 if ("serviceWorker" in navigator) {
   addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));
 }
