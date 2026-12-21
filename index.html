@@ -186,6 +186,29 @@ details.sp.clash summary .meta .c::after{content:" troca a atual";font-weight:40
 .revbar .btns{display:flex;gap:8px;margin-left:auto}
 .revbar .ghost{padding:2px 10px}
 .form-pick{display:flex;flex-wrap:wrap;gap:8px}
+
+/* abas: preparadas, trocar preparo, espaço extra */
+.tabs{display:flex;flex-wrap:wrap;gap:2px;border-bottom:1px solid var(--rule);margin:4px 0 14px}
+.tabs button{font-family:var(--f-sc);font-weight:700;font-size:1.06rem;background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:8px 14px;color:var(--ink-faint);cursor:pointer}
+.tabs button:hover{color:var(--rubric)}
+.tabs button[aria-selected="true"]{color:var(--rubric);border-bottom-color:var(--thread)}
+.tabs .n{font-family:var(--f-sans);font-weight:400;font-size:.8rem;margin-left:6px;color:var(--ink-faint);font-variant-numeric:tabular-nums}
+.strand.extra::before{background:repeating-linear-gradient(var(--thread) 0 9px,transparent 9px 15px)}
+.strand.extra details.sp::before{background:var(--paper)}
+.scroll{display:inline-grid;place-items:center;width:34px;height:28px;margin-left:10px;vertical-align:middle;border:1px solid var(--rule);border-radius:3px;background:transparent;color:var(--ink-faint);cursor:pointer;padding:0}
+.scroll svg{width:19px;height:19px}
+.scroll:hover{border-color:var(--thread);color:var(--thread)}
+.scroll[aria-pressed="true"]{background:var(--rubric);border-color:var(--rubric);color:#ffe08a;box-shadow:0 0 8px rgba(255,122,31,.5)}
+.swap h3{font-family:var(--f-sc);font-weight:700;font-size:1.18rem;color:var(--rubric);margin:24px 0 4px}
+.swap .row{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid rgba(210,185,140,.6)}
+.swap .row .nm{font-family:var(--f-sc);font-weight:700;font-size:1.1rem;min-width:0}
+.swap .row .nm small{font-family:var(--f-sans);font-weight:400;font-size:.82rem;color:var(--ink-faint);margin-left:8px}
+.tog{flex:none;font-family:var(--f-sans);font-size:.9rem;border:1px solid var(--rule);border-radius:999px;padding:4px 14px;min-width:132px;background:transparent;color:var(--ink-soft);cursor:pointer}
+.tog:hover{border-color:var(--thread);color:var(--thread)}
+.tog[aria-pressed="true"]{background:var(--thread);border-color:var(--thread);color:#fff4e6}
+.count{font-family:var(--f-sans);font-size:.95rem;color:var(--ink-soft);margin:4px 0 0;max-width:64ch}
+.count b{color:var(--rubric);font-variant-numeric:tabular-nums}
+.count.over b{color:var(--thread)}
 @media (prefers-reduced-motion:reduce){
   .fire.flare .weave path{animation:none!important;stroke-dashoffset:0!important;opacity:.22}
   .fire[data-rev] .weave path{opacity:.7!important}
@@ -230,7 +253,12 @@ details.sp.clash summary .meta .c::after{content:" troca a atual";font-weight:40
 </svg>
 
 <main class="wrap book">
-  <div class="find">
+  <div class="tabs" role="tablist" id="tabs" aria-label="Ficha de magias">
+    <button type="button" role="tab" data-v="prep" aria-selected="true">Preparadas<span class="n"></span></button>
+    <button type="button" role="tab" data-v="swap" aria-selected="false">Trocar preparo</button>
+    <button type="button" role="tab" data-v="extra" aria-selected="false">Espaço extra<span class="n"></span></button>
+  </div>
+  <div class="find" id="find">
     <input id="q" type="search" placeholder="Procurar magia ou efeito" aria-label="Procurar magia ou efeito">
     <span class="legend"><i></i>Domínio da Luz, sempre preparada</span>
   </div>
@@ -241,6 +269,7 @@ details.sp.clash summary .meta .c::after{content:" troca a atual";font-weight:40
     <button type="button" data-t="Reação" aria-pressed="false">Reação</button>
   </div>
   <div class="strand" id="strand"></div>
+  <div class="swap" id="swap" hidden></div>
   <p class="empty" id="empty" hidden>Nada encontrado. Procure pelo nome ou por um efeito, como Cego ou Radiante.</p>
   <section class="always" id="always"></section>
 </main>
@@ -270,6 +299,9 @@ const SPELLS = [
   {id:"acudir-os-moribundos", nome:"Acudir os Moribundos", nv:0, escola:"Necromancia", cls:"Clérigo", tempo:"Ação", alc:"9 metros", comp:"V, S", dur:"Instantânea",
    fx:"Escolha uma criatura no alcance com 0 Pontos de Vida que não esteja morta. Ela fica Estável.",
    up:"O alcance dobra nos níveis 11 (18 metros) e 17 (36 metros)."},
+  {id:"palavra-de-radiancia", nome:"Palavra de Radiância", nv:0, escola:"Evocação", cls:"Clérigo", tempo:"Ação", alc:"Pessoal", comp:"V, M (um símbolo com um raio de sol)", dur:"Instantânea",
+   fx:"Uma radiância ardente irrompe de você numa Emanação de 1,5 metro. Cada criatura à sua escolha à sua vista nela faz uma salvaguarda de Constituição (CD 16) e, se falhar, sofre 2d6 de dano Radiante.",
+   up:"O dano aumenta em 1d6 nos níveis 5 (2d6), 11 (3d6) e 17 (4d6).", rolls:[{n:2,d:6,k:0,lab:"Radiante"}]},
   {id:"resistencia", nome:"Resistência", nv:0, escola:"Abjuração", cls:"Clérigo", tempo:"Ação", alc:"Toque", comp:"V, S", dur:"Concentração, até 1 minuto", conc:true,
    fx:"Você toca uma criatura voluntária e escolhe um tipo de dano: Ácido, Contundente, Cortante, Elétrico, Gélido, Ígneo, Necrótico, Perfurante, Radiante, Trovejante ou Venenoso. Enquanto a magia durar, quando ela sofrer dano desse tipo, reduz o total em 1d4. Isso só acontece uma vez por turno.",
    rolls:[{n:1,d:4,k:0,lab:"de redução"}]},
@@ -292,6 +324,12 @@ const SPELLS = [
    up:"Uma criatura a mais para cada círculo acima do 1º.", rolls:[{n:1,d:4,k:0,lab:"de bênção"}]},
   {id:"escudo-da-fe", nome:"Escudo da Fé", nv:1, escola:"Abjuração", cls:"Clérigo", tempo:"Ação Bônus", alc:"18 metros", comp:"V, S, M (um pergaminho de oração)", dur:"Concentração, até 10 minutos", conc:true,
    fx:"Um campo cintilante envolve uma criatura à sua escolha no alcance e dá a ela +2 na Classe de Armadura enquanto a magia durar."},
+  {id:"infligir-ferimentos", nome:"Infligir Ferimentos", nv:1, escola:"Necromancia", cls:"Clérigo", tempo:"Ação", alc:"Toque", comp:"V, S", dur:"Instantânea",
+   fx:"Uma criatura que você tocar faz uma salvaguarda de Constituição (CD 16), sofrendo 2d10 de dano Necrótico se falhar ou metade desse dano se passar.",
+   up:"O dano aumenta em 1d10 para cada círculo acima do 1º.", rolls:[{n:2,d:10,k:0,lab:"Necrótico",per:1}]},
+  {id:"comando", nome:"Comando", nv:1, escola:"Encantamento", cls:"Clérigo", tempo:"Ação", alc:"18 metros", comp:"V", dur:"Instantânea",
+   fx:"Você profere uma palavra única de comando para uma criatura à sua vista no alcance. Ela faz uma salvaguarda de Sabedoria (CD 16) e, se falhar, segue o comando no próximo turno dela. Escolha o comando:\n<b>Abaixar.</b> O alvo fica Caído e termina o turno.\n<b>Aproximar.</b> O alvo se move em sua direção pela rota mais curta e direta, terminando o turno se chegar a até 1,5 metro de você.\n<b>Fugir.</b> O alvo usa o turno para se afastar de você pelos meios mais rápidos disponíveis.\n<b>Largar.</b> O alvo solta o que estiver segurando e termina o turno.\n<b>Parar.</b> No turno dele, o alvo não se move e não executa nenhuma ação ou Ação Bônus.",
+   up:"Uma criatura a mais para cada círculo acima do 1º."},
   {id:"maos-flamejantes", nome:"Mãos Flamejantes", nv:1, dom:true, escola:"Evocação", cls:"Domínio da Luz", tempo:"Ação", alc:"Cone de 4,5 metros", comp:"V, S", dur:"Instantânea",
    fx:"Um leque de chamas sai das suas mãos. Cada criatura no Cone faz uma salvaguarda de Destreza (CD 16), sofrendo 3d6 de dano Ígneo se falhar ou metade se passar. Objetos inflamáveis na área que ninguém esteja vestindo ou carregando pegam fogo.",
    up:"O dano aumenta em 1d6 para cada círculo acima do 1º.", rolls:[{n:3,d:6,k:0,lab:"Ígneo",per:1}]},
@@ -316,8 +354,19 @@ const SPELLS = [
    fx:"Um risco brilhante parte de você até um ponto no alcance e explode em chamas. Cada criatura numa Esfera de 6 metros de raio centrada ali faz uma salvaguarda de Destreza (CD 16), sofrendo 8d6 de dano Ígneo se falhar ou metade se passar. A explosão também pega seus aliados. Objetos inflamáveis na área que ninguém esteja vestindo ou carregando pegam fogo.",
    up:"O dano aumenta em 1d6 para cada círculo acima do 3º.", rolls:[{n:8,d:6,k:0,lab:"Ígneo",per:1}]},
   {id:"luz-do-dia", nome:"Luz do Dia", nv:3, dom:true, escola:"Evocação", cls:"Domínio da Luz", tempo:"Ação", alc:"18 metros", comp:"V, S", dur:"1 hora",
-   fx:"A luz do sol se espalha de um ponto no alcance: Luz Plena numa Esfera de 18 metros de raio e Meia-luz por mais 18 metros.\nVocê também pode conjurar num objeto que ninguém esteja vestindo ou carregando. A luz passa a sair dele e o acompanha, e cobrir o objeto com algo opaco a bloqueia.\nSe a área tocar uma Escuridão criada por magia de 3º círculo ou menor, essa magia é dissipada."}
+   fx:"A luz do sol se espalha de um ponto no alcance: Luz Plena numa Esfera de 18 metros de raio e Meia-luz por mais 18 metros.\nVocê também pode conjurar num objeto que ninguém esteja vestindo ou carregando. A luz passa a sair dele e o acompanha, e cobrir o objeto com algo opaco a bloqueia.\nSe a área tocar uma Escuridão criada por magia de 3º círculo ou menor, essa magia é dissipada."},
+  {id:"guardioes-espirituais", nome:"Guardiões Espirituais", nv:3, escola:"Invocação", cls:"Clérigo", tempo:"Ação", alc:"Pessoal", comp:"V, S, M (um pergaminho de oração)", dur:"Concentração, até 10 minutos", conc:true,
+   fx:"Espíritos protetores voam ao seu redor numa Emanação de 4,5 metros enquanto a magia durar. Se você for bom ou neutro, eles parecem angelicais ou feéricos (à sua escolha); se for mau, parecem ínferos.\nAo conjurar, você pode escolher criaturas que não serão afetadas. O Deslocamento de qualquer outra criatura cai pela metade na Emanação. Sempre que a Emanação entrar no espaço de uma criatura, ou uma criatura entrar nela ou terminar o turno nela, essa criatura faz uma salvaguarda de Sabedoria (CD 16). Se falhar, sofre 3d8 de dano Radiante (se você for bom ou neutro) ou Necrótico (se for mau); se passar, sofre metade. Cada criatura faz essa salvaguarda só uma vez por turno.",
+   up:"O dano aumenta em 1d8 para cada círculo acima do 3º.", rolls:[{n:3,d:8,k:0,lab:"Radiante",per:1}]},
+  {id:"revivificar", nome:"Revivificar", nv:3, escola:"Necromancia", cls:"Clérigo", tempo:"Ação", alc:"Toque", comp:"V, S, M (um diamante de 300+ PO, que a magia consome)", dur:"Instantânea",
+   fx:"Você toca uma criatura que morreu no último minuto. Ela revive com 1 Ponto de Vida. Esta magia não revive uma criatura que morreu de velhice nem restaura partes do corpo ausentes."}
 ];
+
+/* magias preparadas no início; Domínio da Luz e Luz (aasimar) ficam sempre preparadas */
+const DEFAULT_PREP=["chama-sagrada","badalar-funebre","acudir-os-moribundos","palavra-de-radiancia","taumaturgia",
+  "palavra-curativa","curar-ferimentos","raio-guia","infligir-ferimentos","comando",
+  "arma-espiritual","restauracao-menor","auxilio","guardioes-espirituais","revivificar"];
+const PREP_MAX=9; /* tabela do Clérigo, nível 5 */
 
 const POWERS = [
   {id:"centelha-divina", nome:"Centelha Divina", sub:"Canalizar Divindade", res:"cd", tempo:"Ação", alc:"9 metros",
@@ -351,12 +400,11 @@ const PASSIVES = [
   ["Legado celestial", "Resistência a dano Necrótico e Radiante. Visão no Escuro de 18 metros.", 186]
 ];
 
-const GROUPS = [
-  {title:"Truques", note:"à vontade", items:SPELLS.filter(s=>s.nv===0)},
-  {title:"1º círculo", items:SPELLS.filter(s=>s.nv===1)},
-  {title:"2º círculo", items:SPELLS.filter(s=>s.nv===2)},
-  {title:"3º círculo", items:SPELLS.filter(s=>s.nv===3)},
-  {title:"Poderes", note:"Canalizar volta 1 uso no descanso curto", items:POWERS}
+const LEVELS = [
+  {title:"Truques", note:"à vontade", nv:0},
+  {title:"1º círculo", nv:1},
+  {title:"2º círculo", nv:2},
+  {title:"3º círculo", nv:3}
 ];
 
 const FORMS={
@@ -367,9 +415,11 @@ const FORMS={
 
 /* estado */
 const KEY="ambrose-grimorio-v4";
-function fresh(){ const s={conc:null,reveal:null}; POOLS.forEach(p=>s[p.id]=Array(p.max).fill(true)); s.kit=Array.from({length:10},(_,i)=>i<7); return s; }
+function fresh(){ const s={conc:null,reveal:null,prep:[...DEFAULT_PREP],scroll:{}}; POOLS.forEach(p=>s[p.id]=Array(p.max).fill(true)); s.kit=Array.from({length:10},(_,i)=>i<7); return s; }
 let state=fresh();
-try{ const o=JSON.parse(localStorage.getItem(KEY)||"null"); if(o){ POOLS.forEach(p=>{ if(Array.isArray(o[p.id])&&o[p.id].length===p.max) state[p.id]=o[p.id]; }); state.conc=o.conc||null; state.reveal=o.reveal&&FORMS[o.reveal.form]?o.reveal:null; } }catch(e){}
+try{ const o=JSON.parse(localStorage.getItem(KEY)||"null"); if(o){ POOLS.forEach(p=>{ if(Array.isArray(o[p.id])&&o[p.id].length===p.max) state[p.id]=o[p.id]; }); state.conc=o.conc||null; state.reveal=o.reveal&&FORMS[o.reveal.form]?o.reveal:null;
+  if(Array.isArray(o.prep)) state.prep=o.prep.filter(id=>SPELLS.some(s=>s.id===id));
+  if(o.scroll&&typeof o.scroll==="object") state.scroll=o.scroll; } }catch(e){}
 const save=()=>{ try{ localStorage.setItem(KEY,JSON.stringify(state)); }catch(e){} };
 const left=id=>state[id].filter(Boolean).length;
 function spend(id){ const i=state[id].lastIndexOf(true); if(i<0) return false; state[id][i]=false; return true; }
@@ -450,6 +500,7 @@ function formula(s,r,extra=0){
 /* páginas do Livro do Jogador (2024, edição em português) */
 const PAGES={"chama-sagrada":253,"badalar-funebre":246,"acudir-os-moribundos":239,"resistencia":327,"taumaturgia":335,"luz":299,
   "palavra-curativa":313,"curar-ferimentos":266,"raio-guia":323,"bencao":248,"escudo-da-fe":278,"maos-flamejantes":303,"fogo-das-fadas":283,
+  "palavra-de-radiancia":314,"infligir-ferimentos":289,"comando":255,"guardioes-espirituais":287,"revivificar":330,
   "arma-espiritual":243,"restauracao-menor":329,"auxilio":246,"raio-ardente":322,"ver-o-invisivel":341,"bola-de-fogo":248,"luz-do-dia":300,
   "centelha-divina":82,"brilho-do-amanhecer":86,"expulsar-mortos-vivos":82,"labareda-protetora":86,
   "maos-curativas":186,"revelacao-celestial":186,"medico-de-combate":201};
@@ -461,12 +512,13 @@ const markDmg=t=>t.replace(/(?<![\wÀ-ÿ])(Radiante|Ígneos?|Necrótico|Energia)
 const dtClass=lab=> /PV/.test(lab)?"dt-heal": /Necrótico ou Radiante/.test(lab)?"dt-mix": /Radiante/.test(lab)?"dt-rad": /Ígneo/.test(lab)?"dt-fire": /Necrótico/.test(lab)?"dt-nec": /Energia/.test(lab)?"dt-force":"";
 
 /* fio de magias */
-const strand=document.getElementById("strand");
+const strand=document.getElementById("strand"), swapBox=document.getElementById("swap");
+const fixed=s=> s.dom || s.cls==="Aasimar";
+const isPrep=s=> s.nv===undefined || fixed(s) || state.prep.includes(s.id);
+const SCROLL_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h10a2 2 0 0 1 2 2v1h-4"/><path d="M16 5v13a3 3 0 0 1-3 3H6a3 3 0 0 1-3-3v-1h10v1a3 3 0 0 0 3 3"/><path d="M8 3a2 2 0 0 0-2 2v12"/><path d="M9.5 9h3.5M9.5 13h3.5"/></svg>';
 const schoolLine=s=> s.sub || (s.nv===0?`Truque de ${s.escola} (${s.cls})`:`${s.nv}º círculo, ${s.escola} (${s.cls})`);
-GROUPS.forEach(g=>{
-  const h=document.createElement("div"); h.className="group"; h.innerHTML=`${g.title}${g.note?`<small>${g.note}</small>`:""}`;
-  strand.appendChild(h); g.el=h;
-  g.items.forEach(s=>{
+[...SPELLS,...POWERS].forEach(s=>{
+  {
     const el=document.createElement("details"); el.className="sp"+(s.dom?" dom":""); el.id=s.id;
     el.dataset.text=(s.nome+" "+schoolLine(s)+" "+s.fx).replace(/<[^>]+>/g,"").toLowerCase();
     const rows= s.nv!==undefined ? [["Tempo de Conjuração",s.tempo],["Alcance",s.alc],["Componentes",s.comp],["Duração",s.dur]] : [["Uso",s.tempo],["Alcance",s.alc]];
@@ -477,9 +529,81 @@ GROUPS.forEach(g=>{
       ${s.fx.split("\n").map(p=>`<p>${markDmg(p)}</p>`).join("")}
       ${s.up?`<p><b>${upLabel}</b> ${s.up}</p>`:""}
       <div class="act"></div></div>`;
-    s._el=el; strand.appendChild(el);
-  });
+    s._el=el;
+    if(s.nv!==undefined){
+      const sb=document.createElement("button"); sb.type="button"; sb.className="scroll"; sb.innerHTML=SCROLL_SVG;
+      sb.onclick=e=>{ e.preventDefault(); e.stopPropagation(); scrollUse(s); };
+      el.querySelector(".meta").appendChild(sb); s._scroll=sb;
+    }
+  }
 });
+
+/* pergaminho: marca magias fora do preparo que você já usou */
+function syncScroll(s){
+  if(!s._scroll) return; const on=!!state.scroll[s.id];
+  s._scroll.setAttribute("aria-pressed", on?"true":"false");
+  s._scroll.title = on ? `${s.nome}: já usada. Toque para desmarcar.` : `${s.nome}: marcar como já usada`;
+  s._scroll.setAttribute("aria-label", s._scroll.title);
+}
+function scrollUse(s){
+  const on=!state.scroll[s.id];
+  if(on) state.scroll[s.id]=true; else delete state.scroll[s.id];
+  let note="";
+  if(on&&s.conc){ if(state.conc&&state.conc!==s.nome) note=`${state.conc} terminou.`; state.conc=s.nome; }
+  save(); refresh();
+  if(!on) return toast(s.nome,"Desmarcada","");
+  const big=s.rolls? s.rolls.map(r=>{ const o=formula(s,r); return `${o.f} ${o.lab}`; }).join(" ou ") : (s.conc?"Concentrando":"Usada");
+  toast(`${s.nome}, pergaminho`, big, ["Marcada como já usada.",note].filter(Boolean).join(" "));
+}
+
+/* abas */
+let view="prep", VIEW=[];
+function layout(){
+  document.querySelectorAll("#tabs button").forEach(b=>b.setAttribute("aria-selected", b.dataset.v===view?"true":"false"));
+  const nPrep=SPELLS.filter(isPrep).length;
+  document.querySelector('#tabs [data-v="prep"] .n').textContent=nPrep;
+  document.querySelector('#tabs [data-v="extra"] .n').textContent=SPELLS.length-nPrep;
+  const swap=view==="swap";
+  strand.hidden=swap; swapBox.hidden=!swap;
+  document.getElementById("find").hidden=swap; document.getElementById("filt").hidden=swap;
+  strand.classList.toggle("extra", view==="extra");
+  strand.innerHTML=""; VIEW=[];
+  if(swap){ renderSwap(); document.getElementById("always").hidden=true; document.getElementById("empty").hidden=true; return; }
+  const groups=LEVELS.map(L=>({title:L.title, note:L.note, items:SPELLS.filter(s=>s.nv===L.nv && (view==="prep")===isPrep(s))}));
+  if(view==="prep") groups.push({title:"Poderes", note:"Canalizar volta 1 uso no descanso curto", items:POWERS});
+  if(view==="extra") groups.unshift(null);
+  groups.forEach(g=>{
+    if(g===null){ const p=document.createElement("p"); p.className="count"; p.innerHTML="Magias que não estão preparadas. Toque no pergaminho ao lado do nome para marcar as que você já usou."; strand.appendChild(p); return; }
+    if(!g.items.length) return;
+    const h=document.createElement("div"); h.className="group"; h.innerHTML=`${g.title}${g.note?`<small>${g.note}</small>`:""}`;
+    strand.appendChild(h); g.el=h;
+    g.items.forEach(s=>{ strand.appendChild(s._el); if(s._scroll) s._scroll.hidden=view!=="extra"; });
+    VIEW.push(g);
+  });
+  if(view==="extra"&&!VIEW.length){ const p=document.createElement("p"); p.className="empty"; p.textContent="Todas as magias estão preparadas."; strand.appendChild(p); }
+  applyFilter();
+}
+function renderSwap(){
+  const list=SPELLS.filter(s=>!fixed(s));
+  const lv=list.filter(s=>s.nv>0&&state.prep.includes(s.id)).length, ct=list.filter(s=>s.nv===0&&state.prep.includes(s.id)).length;
+  swapBox.innerHTML=`<p class="count${lv>PREP_MAX?" over":""}">Magias de 1º círculo ou superior preparadas: <b>${lv}</b> de ${PREP_MAX} (tabela do Clérigo, nível 5). Truques: <b>${ct}</b>. As do Domínio da Luz e Luz ficam sempre preparadas e não entram na conta. O que você tirar vai para o Espaço extra.</p>`;
+  LEVELS.forEach(L=>{
+    const items=list.filter(s=>s.nv===L.nv); if(!items.length) return;
+    const h=document.createElement("h3"); h.textContent=L.title; swapBox.appendChild(h);
+    items.forEach(s=>{
+      const on=state.prep.includes(s.id), row=document.createElement("div"); row.className="row";
+      row.innerHTML=`<span class="nm"></span><button type="button" class="tog" aria-pressed="${on}">${on?"Preparada":"No espaço extra"}</button>`;
+      row.querySelector(".nm").innerHTML=`${s.nome}<small>${s.tempo}${s.conc?", conc.":""}</small>`;
+      row.querySelector("button").setAttribute("aria-label",`${s.nome}: ${on?"preparada, tocar para tirar":"fora do preparo, tocar para preparar"}`);
+      row.querySelector("button").onclick=()=>{
+        state.prep= on ? state.prep.filter(x=>x!==s.id) : [...state.prep, s.id];
+        save(); layout(); renderActs();
+      };
+      swapBox.appendChild(row);
+    });
+  });
+}
+document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>{ view=b.dataset.v; layout(); });
 document.getElementById("always").innerHTML=`<h2>Sempre ativos</h2>${PASSIVES.map(([a,b,pg])=>`<p><b>${a}.</b> ${markDmg(b)}${pg?` <span class="pg">LdJ p. ${pg}</span>`:""}</p>`).join("")}`;
 
 function renderActs(){
@@ -491,6 +615,8 @@ function renderActs(){
       act.appendChild(c);
     });
     const add=(t,ok,fn)=>{ const b=document.createElement("button"); b.type="button"; b.className="btn"; b.textContent=t; b.disabled=!ok; b.onclick=fn; act.appendChild(b); };
+    syncScroll(s);
+    if(!isPrep(s)){ const n=document.createElement("p"); n.className="dnote"; n.textContent="Fora do preparo. Prepare na aba Trocar preparo, ou marque no pergaminho se já usou."; act.appendChild(n); act.hidden=false; return; }
     if(s.nv>0){ for(let lv=s.nv; lv<=3; lv++) add(`Gastar espaço de ${lv}º`, left("s"+lv)>0, ()=>{ if(spend("s"+lv)) used(s,lv); }); }
     else if(s.nv===0&&s.conc) add("Marcar concentração", true, ()=>used(s,0));
     else if(s.id==="revelacao-celestial"){
@@ -521,9 +647,10 @@ function used(s,lv){
 /* busca */
 let tFilter="";
 function applyFilter(){
+  if(view==="swap") return;
   const q=document.getElementById("q").value.trim().toLowerCase(); let any=false;
-  GROUPS.forEach(g=>{ let v=0; g.items.forEach(s=>{ const ok=(!q||s._el.dataset.text.includes(q))&&(!tFilter||s.tempo===tFilter); s._el.hidden=!ok; if(ok) v++; }); g.el.hidden=!v; if(v) any=true; });
-  document.getElementById("always").hidden=!!(q||tFilter); document.getElementById("empty").hidden=any;
+  VIEW.forEach(g=>{ let v=0; g.items.forEach(s=>{ const ok=(!q||s._el.dataset.text.includes(q))&&(!tFilter||s.tempo===tFilter); s._el.hidden=!ok; if(ok) v++; }); g.el.hidden=!v; if(v) any=true; });
+  document.getElementById("always").hidden=view!=="prep"||!!(q||tFilter); document.getElementById("empty").hidden=any||!VIEW.length;
 }
 document.getElementById("q").addEventListener("input",applyFilter);
 document.querySelectorAll("#filt button").forEach(b=>b.onclick=()=>{
@@ -541,6 +668,7 @@ function toast(a,b,c){
   setTimeout(()=>el.remove(),9000); el.onclick=()=>el.remove();
 }
 function refresh(){ renderPools(); renderActs(); }
+layout();
 refresh();
 
 /* abertura: a fuligem cobre tudo, agulhas costuram fios vermelhos pela tela, os fios pegam fogo e o fogo revela o grimório */
